@@ -2,9 +2,9 @@
 Contributors: atlasaidev, hasanazizul
 Tags: 3d model viewer, augmented reality, virtual try on, woocommerce, 3d viewer
 Requires at least: 5.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.0
+Stable tag: 3.1.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -208,6 +208,9 @@ Please report security bugs found in the source code of the 3D Viewer – 3D Mod
 8. Pro Features - Compression Settings
 
 == Changelog ==
+
+= 3.1.1 ( 27 November 2026 ) =
+* Compatibility: Tested with WordPress 7.2. Nothing changes in how the plugin works.
 
 = 3.1.0 ( 16 November 2026 ) =
 * New: A new AtlasAR admin that works like a desktop app: a side menu with groups and icons, one screen at a time, and the WordPress page no longer scrolls under it. On phones the menu slides in.
@@ -565,6 +568,9 @@ Fixed bug on helper file.
 * Initial release
 
 == Upgrade Notice ==
+
+= 3.1.1 =
+Tested with WordPress 7.2. No other changes, safe to update.
 
 = 3.1.0 =
 A new desktop-style admin with a search for every setting (Ctrl+K), notices in a bell, a redesigned product panel, and an optional "View in 3D and AR" button on shop product cards. Your settings stay as they are. AtlasAR Pro users: update Pro to 4.1 too.
