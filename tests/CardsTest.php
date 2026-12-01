@@ -38,6 +38,20 @@ final class CardsTest extends TestCase {
 
 	/* ------------------------------------------------------------------ helpers */
 
+	/**
+	 * The first $tag in $html has these attribute values, whatever order they are written in.
+	 * AR-191: wp_kses() writes attributes in alphabetical order from WordPress 7.2, so the tests
+	 * check each attribute, not the exact text of the tag.
+	 */
+	private function assertTagHas( $html, $tag, array $attributes ) {
+		$tags = new \WP_HTML_Tag_Processor( (string) $html );
+		$this->assertTrue( $tags->next_tag( $tag ), "a <{$tag}> is in the markup" );
+		foreach ( $attributes as $name => $value ) {
+			$found = $tags->get_attribute( $name );
+			$this->assertSame( $value, true === $found ? '' : $found, "<{$tag}> {$name}" );
+		}
+	}
+
 	/** A 3D Library model with a GLB and a poster entry (the files need not exist for the markup). */
 	private function model() {
 		$id = wp_insert_post( array( 'post_type' => AR_TRY_ON_Library::POST_TYPE, 'post_title' => 'AR-176 test model', 'post_status' => 'publish' ) );
@@ -189,7 +203,8 @@ final class CardsTest extends TestCase {
 		$this->assertStringNotContainsString( 'atlas-ar-card-actions', $html, 'no wrapper of our own in classic loops' );
 		$this->assertLessThan( strpos( $html, 'atlas-ar-card-button-wrap' ), strpos( $html, '<a class="button">cart</a>' ), 'after: the link first' );
 		// The picture itself is untouched; the badge comes after the link closed, pinned to the corner.
-		$this->assertStringContainsString( '<a class="woocommerce-LoopProduct-link" href="/p"><img src="x"><h2>title</h2></a><button type="button" class="atlas-ar-card-badge atlas-ar-card-badge--3d atlas-ar-card-badge--corner"', $html );
+		$this->assertStringContainsString( '<a class="woocommerce-LoopProduct-link" href="/p"><img src="x"><h2>title</h2></a><button ', $html );
+		$this->assertTagHas( $html, 'button', array( 'type' => 'button', 'class' => 'atlas-ar-card-badge atlas-ar-card-badge--3d atlas-ar-card-badge--corner' ) );
 
 		$this->cards( array( 'button' => true, 'button_position' => 'before', 'badge' => false ) );
 		$html = $loop();
@@ -208,8 +223,9 @@ final class CardsTest extends TestCase {
 		$this->cards( array( 'badge' => true ) );
 		$id   = $this->product();
 		$html = AR_TRY_ON_Cards::media( $id, '<img src="x" alt="">' );
-		$this->assertStringStartsWith( '<div class="atlas-ar-card-media atlas-ar-card-media--image"><img src="x" alt="">', $html );
-		$this->assertStringContainsString( '<button type="button" class="atlas-ar-card-badge atlas-ar-card-badge--3d" aria-label="View AR-176 test chair in 3D and AR"', $html );
+		$this->assertStringStartsWith( '<div class="atlas-ar-card-media atlas-ar-card-media--image"><img ', $html );
+		$this->assertTagHas( $html, 'img', array( 'src' => 'x', 'alt' => '' ) );
+		$this->assertTagHas( $html, 'button', array( 'type' => 'button', 'class' => 'atlas-ar-card-badge atlas-ar-card-badge--3d', 'aria-label' => 'View AR-176 test chair in 3D and AR' ) );
 		$this->assertStringContainsString( 'data-atlas-ar-card="popup"', $html );
 		$this->assertStringContainsString( '<svg', $html );
 		// The block: the badge goes after the block's own markup, outside its link.
