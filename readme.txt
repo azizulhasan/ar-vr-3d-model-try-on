@@ -4,7 +4,7 @@ Tags: 3d model viewer, augmented reality, virtual try on, woocommerce, 3d viewer
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.1
+Stable tag: 3.1.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -208,6 +208,9 @@ Please report security bugs found in the source code of the 3D Viewer – 3D Mod
 8. Pro Features - Compression Settings
 
 == Changelog ==
+
+= 3.1.2 ( 1 December 2026 ) =
+* Fix: The 3D view and the 3D button show again on product pages built with a page builder or a theme's own product layout (for example Impreza). They had disappeared there after updating to AtlasAR 3, while your settings were fine.
 
 = 3.1.1 ( 27 November 2026 ) =
 * Compatibility: Tested with WordPress 7.2. Nothing changes in how the plugin works.
@@ -568,6 +571,9 @@ Fixed bug on helper file.
 * Initial release
 
 == Upgrade Notice ==
+
+= 3.1.2 =
+Fixes the 3D view and 3D button missing on product pages built with a page builder or a theme's own product layout. Your settings stay as they are.
 
 = 3.1.1 =
 Tested with WordPress 7.2. No other changes, safe to update.
