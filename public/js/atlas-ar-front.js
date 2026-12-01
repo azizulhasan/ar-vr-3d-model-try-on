@@ -252,7 +252,23 @@
 		});
 	}
 
+	/* ------------------------------------------------------ AR-192: moved */
+	// A page-builder product template (Impreza and others) skips some WooCommerce hooks, so the
+	// server printed that output at the end of the page: put it in its place. "gallery": the gallery
+	// view finds the main image itself (setupGallery); "cart" (or no gallery): after the add-to-cart
+	// form, else after the gallery; else it stays where it is.
+	function placeMoved() {
+		Array.prototype.forEach.call(document.querySelectorAll('.atlas-ar-moved'), function (box) {
+			var gallery = document.querySelector('.woocommerce-product-gallery');
+			var form = document.querySelector('form.cart');
+			var anchor = box.getAttribute('data-atlas-ar-to') === 'gallery' && gallery ? null : (form || gallery);
+			if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+			box.hidden = false;
+		});
+	}
+
 	function start() {
+		placeMoved();
 		Array.prototype.forEach.call(document.querySelectorAll('.atlas-ar-gallery'), setupGallery);
 		Array.prototype.forEach.call(document.querySelectorAll('.atlas-ar-slide'), setupSlideThumb);
 		setupVariations();
