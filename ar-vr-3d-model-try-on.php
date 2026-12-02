@@ -35,7 +35,9 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-require_once 'vendor/autoload.php';
+// AR-193: anchored to this folder. A bare 'vendor/autoload.php' goes through include_path, which on
+// the command line starts with the folder WP-CLI was started in, and could load another project's autoloader.
+require_once __DIR__ . '/vendor/autoload.php';
 
 use AR_TRY_ON\AR_TRY_ON;
 use AR_TRY_ON\AR_TRY_ON_Activator;
