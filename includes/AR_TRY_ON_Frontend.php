@@ -35,12 +35,23 @@ class AR_TRY_ON_Frontend {
 	/** @var bool the try-on button was printed for this product */
 	private static $tryon_done = array();
 
+	/**
+	 * AR-192: this page's AtlasAR output, each waiting for its WooCommerce hook.
+	 *
+	 * @var array[] each: done (bool), print (callable), to ('gallery' | 'cart')
+	 */
+	private static $waiting = array();
+
+	/** @var callable|null AR-192: prints the tab-only 3D view once (in the tab, else at the end of the page) */
+	private static $tab_print = null;
+
 	/** Called on `init` (atlas_ar_run). */
 	public static function init() {
 		self::register_shortcode();
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'quiet_old_pro' ), 6 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'drop_old_pro_scripts' ), 21 );
+		add_action( 'wp_footer', array( __CLASS__, 'print_waiting' ), 0 ); // AR-192: before enqueue_if_used
 		add_action( 'wp_footer', array( __CLASS__, 'enqueue_if_used' ), 1 );
 		add_filter( 'script_loader_tag', array( __CLASS__, 'no_optimize' ), 10, 2 );
 		self::cache_plugins(); // AR-155
@@ -222,27 +233,27 @@ class AR_TRY_ON_Frontend {
 				case 'gallery':
 				case 'gallery3d':
 					// Printed after the gallery; atlas-ar-front.js moves it over the main image.
-					add_action(
-						'woocommerce_before_single_product_summary',
+					self::place_once(
+						array( array( 'woocommerce_before_single_product_summary', 25 ) ),
 						function () use ( $post_id, $mode ) {
 							$html = AR_TRY_ON_Viewer::render( $post_id, 'gallery' );
 							if ( $html ) {
 								AR_TRY_ON_Viewer::print_html( '<div class="atlas-ar-gallery" data-atlas-ar-start="' . esc_attr( 'gallery3d' === $mode ? '3d' : 'image' ) . '" hidden>' . $html . '</div>' );
 							}
 						},
-						25
+						'gallery'
 					);
 					break;
 				case 'slide':
-					add_action(
-						'woocommerce_product_thumbnails',
+					self::place_once(
+						array( array( 'woocommerce_product_thumbnails', 5 ) ),
 						function () use ( $post_id ) {
 							$html = AR_TRY_ON_Viewer::render( $post_id, 'slide' );
 							if ( $html ) {
 								AR_TRY_ON_Viewer::print_html( '<div class="woocommerce-product-gallery__image atlas-ar-slide" data-thumb="' . esc_url( self::thumb( $post_id ) ) . '" data-thumb-alt="' . esc_attr__( '3D view', 'ar-vr-3d-model-try-on' ) . '">' . $html . '</div>' );
 							}
 						},
-						5
+						'cart' // no WooCommerce gallery ran, so no slider to join: the view shows by the cart form
 					);
 					break;
 				case 'button':
@@ -257,6 +268,16 @@ class AR_TRY_ON_Frontend {
 						}
 					);
 					break;
+			}
+			if ( 'tab' === $mode ) {
+				// AR-192: the tab is the only place: a template without WooCommerce's tabs still shows it.
+				self::$tab_print = self::place_once(
+					array(),
+					function () use ( $post_id ) {
+						AR_TRY_ON_Viewer::print_html( AR_TRY_ON_Viewer::render( $post_id, 'tab' ) );
+					},
+					'cart'
+				);
 			}
 			if ( 'tab' === $mode || AR_TRY_ON_Settings::get( 'placement.product_tab' ) ) {
 				add_filter( 'woocommerce_product_tabs', array( __CLASS__, 'add_tab' ) );
@@ -278,7 +299,8 @@ class AR_TRY_ON_Frontend {
 	 * Hook $callback to $hook. A product that cannot be bought (no price, out of stock, catalogue
 	 * shops) gets no "Add to cart" form, so the form's hooks never fire: it also gets $callback late
 	 * in the product summary, after where the form would be. Printed once, whichever runs first.
-	 * Products that can be bought keep the plain hook.
+	 * Products that can be bought keep the plain hook. AR-192: when none of them runs, at the end of
+	 * the page (place_once).
 	 *
 	 * @param string   $hook     action
 	 * @param int      $priority its priority
@@ -286,21 +308,74 @@ class AR_TRY_ON_Frontend {
 	 * @param callable $callback prints the output
 	 */
 	private static function hook_or_summary( $hook, $priority, $post_id, $callback ) {
+		$hooks   = array( array( $hook, $priority ) );
 		$form    = array( 'woocommerce_before_add_to_cart_form', 'woocommerce_after_add_to_cart_form' );
 		$product = in_array( $hook, $form, true ) ? wc_get_product( $post_id ) : null;
-		if ( ! $product || ( $product->is_purchasable() && $product->is_in_stock() ) ) {
-			add_action( $hook, $callback, $priority );
+		if ( $product && ! ( $product->is_purchasable() && $product->is_in_stock() ) ) {
+			$hooks[] = array( 'woocommerce_single_product_summary', 35 ); // add to cart is at 30, meta at 40
+		}
+		self::place_once( $hooks, $callback, 'cart' );
+	}
+
+	/**
+	 * AR-192: print $print once, at the first of $hooks that runs. Page-builder product templates
+	 * (Impreza and others) skip some WooCommerce hooks (the summary, the tabs): what was hooked there
+	 * is printed at the end of the page instead (print_waiting) and atlas-ar-front.js moves it to
+	 * $to: 'gallery' (over the main image) or 'cart' (after the add-to-cart form).
+	 *
+	 * @param array[]  $hooks [ action, priority ] pairs
+	 * @param callable $print prints the output
+	 * @param string   $to    gallery | cart
+	 * @return callable prints it now, unless it was printed already
+	 */
+	private static function place_once( array $hooks, $print, $to ) {
+		$key                   = count( self::$waiting );
+		self::$waiting[ $key ] = array(
+			'done'  => false,
+			'print' => $print,
+			'to'    => $to,
+		);
+		$once = function () use ( $key ) {
+			self::print_now( $key );
+		};
+		foreach ( $hooks as $hook ) {
+			add_action( $hook[0], $once, $hook[1] );
+		}
+		return $once;
+	}
+
+	/** AR-192: print one waiting output, unless it was printed already. */
+	private static function print_now( $key ) {
+		if ( ! isset( self::$waiting[ $key ] ) || self::$waiting[ $key ]['done'] ) {
 			return;
 		}
-		$done = false;
-		$once = function () use ( &$done, $callback ) {
-			if ( ! $done ) {
-				$done = true;
-				$callback();
+		self::$waiting[ $key ]['done'] = true;
+		call_user_func( self::$waiting[ $key ]['print'] );
+	}
+
+	/**
+	 * AR-192: on `wp_footer` (before the scripts are chosen), what no hook printed, each in a hidden
+	 * box that atlas-ar-front.js moves to its place and shows. Nothing when everything printed.
+	 */
+	public static function print_waiting() {
+		foreach ( array_keys( self::$waiting ) as $key ) {
+			if ( self::$waiting[ $key ]['done'] ) {
+				continue;
 			}
-		};
-		add_action( $hook, $once, $priority );
-		add_action( 'woocommerce_single_product_summary', $once, 35 ); // add to cart is at 30, meta at 40
+			ob_start();
+			self::print_now( $key );
+			$html = trim( (string) ob_get_clean() );
+			if ( '' !== $html ) {
+				AR_TRY_ON_Viewer::print_html( '<div class="atlas-ar-moved" data-atlas-ar-to="' . esc_attr( self::$waiting[ $key ]['to'] ) . '" hidden>' . $html . '</div>' );
+			}
+		}
+	}
+
+	/** Forget this page's placed output (tests: a new page view in the same PHP run). */
+	public static function forget() {
+		self::$waiting    = array();
+		self::$tryon_done = array();
+		self::$tab_print  = null;
 	}
 
 	/** The "3D view" product tab. */
@@ -309,6 +384,10 @@ class AR_TRY_ON_Frontend {
 			'title'    => __( '3D view', 'ar-vr-3d-model-try-on' ),
 			'priority' => 15,
 			'callback' => function () {
+				if ( self::$tab_print ) {
+					call_user_func( self::$tab_print ); // AR-192: the tab-only view, printed once
+					return;
+				}
 				AR_TRY_ON_Viewer::print_html( AR_TRY_ON_Viewer::render( (int) get_queried_object_id(), 'tab' ) );
 			},
 		);

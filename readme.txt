@@ -2,9 +2,9 @@
 Contributors: atlasaidev, hasanazizul
 Tags: 3d model viewer, augmented reality, virtual try on, woocommerce, 3d viewer
 Requires at least: 5.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.0
+Stable tag: 3.1.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -208,6 +208,15 @@ Please report security bugs found in the source code of the 3D Viewer – 3D Mod
 8. Pro Features - Compression Settings
 
 == Changelog ==
+
+= 3.1.3 ( 2 December 2026 ) =
+* Fix: AtlasAR now always loads its own files. On some setups (WP-CLI started from a project folder, or Composer-managed WordPress sites) it could load another project's files by mistake and stop with an error.
+
+= 3.1.2 ( 1 December 2026 ) =
+* Fix: The 3D view and the 3D button show again on product pages built with a page builder or a theme's own product layout (for example Impreza). They had disappeared there after updating to AtlasAR 3, while your settings were fine.
+
+= 3.1.1 ( 27 November 2026 ) =
+* Compatibility: Tested with WordPress 7.2. Nothing changes in how the plugin works.
 
 = 3.1.0 ( 16 November 2026 ) =
 * New: A new AtlasAR admin that works like a desktop app: a side menu with groups and icons, one screen at a time, and the WordPress page no longer scrolls under it. On phones the menu slides in.
@@ -565,6 +574,15 @@ Fixed bug on helper file.
 * Initial release
 
 == Upgrade Notice ==
+
+= 3.1.3 =
+Fixes a possible error on sites managed with WP-CLI or Composer. Nothing else changes, safe to update.
+
+= 3.1.2 =
+Fixes the 3D view and 3D button missing on product pages built with a page builder or a theme's own product layout. Your settings stay as they are.
+
+= 3.1.1 =
+Tested with WordPress 7.2. No other changes, safe to update.
 
 = 3.1.0 =
 A new desktop-style admin with a search for every setting (Ctrl+K), notices in a bell, a redesigned product panel, and an optional "View in 3D and AR" button on shop product cards. Your settings stay as they are. AtlasAR Pro users: update Pro to 4.1 too.
