@@ -118,6 +118,24 @@ html.atlasar-popup-open{overflow:hidden}
 :is(.atlasar-tryon-x,.atlasar-tryon-allow,.atlasar-tryon-cancel,.atlasar-tryon-sample,.atlasar-tryon-photo,.atlasar-tryon-flip,.atlasar-tryon-shutter){text-transform:none;letter-spacing:normal;text-shadow:none;box-shadow:none}
 .atlasar-tryon-x:is(:focus,:active){background:transparent;color:#fff}
 .atlasar-tryon-x:hover{background:rgba(255,255,255,.12);color:#fff}
+
+.atlasar-tryon-sizer{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;background:#111;color:#fff;overflow-y:auto;overscroll-behavior:contain;text-align:center}
+.atlasar-tryon-sizer[hidden]{display:none}
+.atlasar-tryon-sizer p{max-width:440px;margin:0;font-size:15px;line-height:1.45;color:#e5e7eb}
+.atlasar-tryon-sizer *{box-sizing:border-box} /* a theme's content-box would add the border to the measured width */
+.atlasar-tryon-sizer-bar{flex:0 0 auto;height:96px;border:2px solid #fff;border-radius:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 10px,transparent 10px 20px)}
+.atlasar-tryon-sizer-ring{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:160px;height:160px}
+.atlasar-tryon-sizer-circle{border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--atlasar-accent,#3ee0b4)} /* the outline sits inside: the outer edge is the exact diameter */
+.atlasar-tryon-sizer-row{display:flex;align-items:center;gap:10px;width:min(440px,100%)}
+.atlasar-tryon-sizer-row input{flex:1 1 auto;min-height:44px;accent-color:var(--atlasar-accent,#3ee0b4)}
+.atlasar-tryon-sizer-row button{flex:0 0 auto;width:44px;height:44px;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:transparent;color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer}
+.atlasar-tryon-sizer output{min-height:1.4em;font-size:16px;font-weight:600}
+.atlasar-tryon-sizer .atlasar-tryon-actions button{min-height:44px;padding:10px 18px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+.atlasar-tryon-sizer .go{border:0;background:var(--atlasar-accent,#fff);color:var(--atlasar-accent-text,#111)}
+.atlasar-tryon-sizer .no{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff}
+.atlasar-tryon-sizer button:focus-visible,.atlasar-tryon-sizer input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.atlasar-tryon-sizer :is(button,input){text-transform:none;letter-spacing:normal;text-shadow:none;box-shadow:none}
+
 .atlasar-tryon-allow:is(:hover,:focus,:active){background:var(--atlasar-accent,#fff);color:var(--atlasar-accent-text,#111)}
 .atlasar-tryon-cancel:is(:hover,:focus,:active){background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.5)}
 .atlasar-tryon-sample:is(:hover,:focus,:active){background:transparent;color:#fff}
