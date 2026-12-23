@@ -142,7 +142,7 @@
 				el('input', { ref: fileRef, type: 'file', multiple: true, hidden: true, accept: boot.accept, onChange: function (e) { var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; if (fs.length) upload(fs); } })),
 			err ? el(C.Notice, { status: 'error', isDismissible: false }, err) : null,
 			el('p', { className: 'description' }, __('Without a .usdz file, iPhones open AR from the GLB. “Make a 3D model from a photo” is for flat products: wall art, posters, canvas, rugs and tiles.', 'ar-vr-3d-model-try-on')),
-			el(UI.ProNote, { where: 'product_panel', spot: 'make_3d' }, __('Make a 3D model from one product photo (AtlasAR Cloud, Meshy AI or Tripo3D) with AtlasAR Pro.', 'ar-vr-3d-model-try-on')));
+			el(UI.ProNote, { where: 'product_panel', spot: 'make_3d' }, __('Make a 3D model from one product photo (AtlasAR Cloud, Meshy AI, Tripo3D, Claude, ChatGPT or Gemini) with AtlasAR Pro.', 'ar-vr-3d-model-try-on')));
 	}
 
 	function DisplayTab(ctx) {

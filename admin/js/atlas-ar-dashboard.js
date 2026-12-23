@@ -291,7 +291,7 @@
 			// AR-146: what Pro adds for these products, right where they are listed.
 			el(UI.ProNote, {
 				where: 'products', spot: 'products_list', items: [
-					__('Make a 3D model from a product photo or a description with AI (AtlasAR Cloud, Meshy AI, Tripo3D).', 'ar-vr-3d-model-try-on'),
+					__('Make a 3D model from a product photo or a description with AI (AtlasAR Cloud, Meshy AI, Tripo3D, Claude, ChatGPT or Gemini).', 'ar-vr-3d-model-try-on'),
 					__('Several models per product, and the right model for each colour or size (WooCommerce variations).', 'ar-vr-3d-model-try-on'),
 					__('Hotspots with labels and the real measurements on the 3D view.', 'ar-vr-3d-model-try-on'),
 					__('Optimise every large file at once, and AtlasAR Cloud Premium with no monthly limit.', 'ar-vr-3d-model-try-on')
@@ -594,8 +594,8 @@
 			{ id: 'cloud', render: CloudCard },
 			{
 				id: 'ai', render: function () {
-					return el(UI.Section, { title: __('Meshy AI and Tripo3D', 'ar-vr-3d-model-try-on'), lead: __('Make 3D models from a product photo or a text, with your own Meshy or Tripo account, right in the product editor.', 'ar-vr-3d-model-try-on') },
-						el(UI.ProNote, { where: 'integrations', spot: 'photo_to_3d' }, __('Photo to 3D comes with AtlasAR Pro (AtlasAR Cloud, Meshy AI or Tripo3D).', 'ar-vr-3d-model-try-on')),
+					return el(UI.Section, { title: __('Make 3D models with your own AI account', 'ar-vr-3d-model-try-on'), lead: __('Use your own API key for Meshy AI, Tripo3D, Claude, ChatGPT or Gemini to make 3D models from photos or text, with no limit from AtlasAR.', 'ar-vr-3d-model-try-on') },
+						el(UI.ProNote, { where: 'integrations', spot: 'photo_to_3d' }, __('This comes with AtlasAR Pro.', 'ar-vr-3d-model-try-on')),
 						el('p', { className: 'description' }, __('With AtlasAR you upload your own models to the 3D Library and optimise them.', 'ar-vr-3d-model-try-on')));
 				}
 			}
