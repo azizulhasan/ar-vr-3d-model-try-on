@@ -310,6 +310,9 @@ class AR_TRY_ON_Admin {
         // AR-146: our pricing / learn-more links carry UTM tags (the list itself is unchanged).
         $list = self::fetch_atlas_plugins();
         foreach ( $list as $i => $p ) {
+            if ( is_array( $p ) && ! empty( $p['slug'] ) ) {
+                $list[ $i ]['icon'] = self::plugin_icon( $p['slug'] );
+            }
             foreach ( array( 'learnMoreUrl', 'proUrl' ) as $k ) {
                 if ( is_array( $p ) && ! empty( $p[ $k ] ) ) {
                     $list[ $i ][ $k ] = self::link( $p[ $k ], 'plugins_page', ( isset( $p['slug'] ) ? $p['slug'] : 'plugin' ) . '_' . $k );
@@ -361,6 +364,18 @@ class AR_TRY_ON_Admin {
         return $out;
     }
 
+    /**
+     * The icon of one of our plugins, from this plugin's own folder: the browser loads no picture
+     * from another server, whatever address the plugin list gives.
+     *
+     * @param string $slug plugin slug
+     * @return string URL, empty when we ship no icon for it (the card then shows none)
+     */
+    private static function plugin_icon( $slug ) {
+        $file = 'admin/images/plugins/' . sanitize_key( $slug ) . '.webp';
+        return is_file( ATLAS_AR_PLUGIN_PATH . $file ) ? ATLAS_AR_PLUGIN_URL . $file : '';
+    }
+
     private static function fetch_atlas_plugins() {
         $cached = get_transient( self::ATLAS_PLUGINS_TRANSIENT );
         if ( false !== $cached && is_array( $cached ) ) {
@@ -395,7 +410,7 @@ class AR_TRY_ON_Admin {
                 'name'          => 'Text To Speech TTS – AtlasVoice',
                 'slug'          => 'text-to-audio',
                 'basename'      => 'text-to-audio/text-to-audio.php',
-                'icon'          => 'https://ps.w.org/text-to-audio/assets/icon-256x256.gif',
+                'icon'          => self::plugin_icon( 'text-to-audio' ),
                 'learnMoreUrl'  => 'https://atlasaidev.com/plugins/text-to-speech-pro/pricing/',
                 'proBasenames'  => array(
                     'text-to-speech-pro/text-to-audio-pro.php',
@@ -424,7 +439,7 @@ class AR_TRY_ON_Admin {
                 'name'          => '3D Model Viewer – AtlasAR',
                 'slug'          => 'ar-vr-3d-model-try-on',
                 'basename'      => 'ar-vr-3d-model-try-on/ar-vr-3d-model-try-on.php',
-                'icon'          => 'https://ps.w.org/ar-vr-3d-model-try-on/assets/icon-256x256.gif',
+                'icon'          => self::plugin_icon( 'ar-vr-3d-model-try-on' ),
                 'learnMoreUrl'  => 'https://wpaugmentedreality.com/pricing/',
                 'proBasenames'  => array(
                     'ar-vr-3d-model-try-on-pro/ar-vr-3d-model-try-on-premium.php',
@@ -450,7 +465,7 @@ class AR_TRY_ON_Admin {
                 'name'          => 'MCP Server for WordPress – AtlasMCP',
                 'slug'          => 'ai-workflow-automation-ai-agent-hub',
                 'basename'      => 'ai-workflow-automation-ai-agent-hub/ai-workflow-automation-ai-agent-hub.php',
-                'icon'          => 'https://ps.w.org/ai-workflow-automation-ai-agent-hub/assets/icon-256x256.gif',
+                'icon'          => self::plugin_icon( 'ai-workflow-automation-ai-agent-hub' ),
                 'learnMoreUrl'  => 'https://wpatlasmcp.com/',
                 'proBasenames'  => array(
                     'ai-workflow-automation-ai-agent-hub-pro/ai-workflow-automation-ai-agent-hub-pro.php',
@@ -475,7 +490,7 @@ class AR_TRY_ON_Admin {
                 'name'          => 'Smart Local AI – AtlasAI',
                 'slug'          => 'smart-local-ai',
                 'basename'      => 'smart-local-ai/smart-local-ai.php',
-                'icon'          => 'https://ps.w.org/smart-local-ai/assets/icon-256x256.png',
+                'icon'          => self::plugin_icon( 'smart-local-ai' ),
                 'learnMoreUrl'  => 'https://atlasaidev.com/smart-local-ai-pro/',
                 'proBasenames'  => array(
                     'smart-local-ai-pro/smart-local-ai-pro.php',
