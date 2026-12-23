@@ -104,10 +104,9 @@ Opt-in, off by default, and can be turned off at any time (AtlasAR > Settings > 
 AtlasAiDev - Terms: https://atlasaidev.com/terms-and-conditions/ Privacy: https://atlasaidev.com/privacy-policy/
 icanhazip.com (Cloudflare) - Privacy: https://www.cloudflare.com/privacypolicy/
 
-= AtlasAiDev plugin list (raw.githubusercontent.com, api.wordpress.org) =
+= Ratings of our other plugins (api.wordpress.org) =
 
-Only when an administrator opens the "Other AtlasAiDev plugins" screen: the list of our plugins is read from `raw.githubusercontent.com/atlasaidev/plugins/main/plugins.json`, and their ratings and install counts from `api.wordpress.org`. Both are cached for a day. No site or user data is sent.
-GitHub - Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+Only when an administrator opens the "Other AtlasAiDev plugins" screen: the ratings and install counts of our plugins are read from `api.wordpress.org` and cached for a day. No site or user data is sent.
 WordPress.org - Privacy: https://wordpress.org/about/privacy/
 
 = AtlasAiDev notices (raw.githubusercontent.com) =

@@ -592,7 +592,7 @@
             msgEl.textContent = __('Network error. Please try again.', 'ar-vr-3d-model-try-on');
             setTimeout(function () { msgEl.textContent = ''; }, 5000);
         };
-        xhr.send('action=atlas_plugins_refresh&nonce=' + encodeURIComponent(atlasPluginsData.refresh_nonce));
+        xhr.send('action=atlas_ar_plugins_refresh&nonce=' + encodeURIComponent(atlasPluginsData.refresh_nonce));
     }
 
     // ── Main render ─────────────────────────────────────────
