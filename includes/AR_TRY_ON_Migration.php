@@ -409,9 +409,6 @@ class AR_TRY_ON_Migration {
 		if ( isset( $o['tryon_snapshot'] ) ) {
 			$in['tryon']['snapshot'] = (bool) $o['tryon_snapshot'];
 		}
-		if ( ! empty( $o['tryon_self_host'] ) ) {
-			$in['tryon']['tracker'] = 'self';
-		}
 		return array_filter( $in );
 	}
 

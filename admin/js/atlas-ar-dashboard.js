@@ -185,7 +185,7 @@
 			// AR-148: also a model added on this page just now (the count was read when the page loaded).
 			model: (boot.counts || {}).with3d > 0 || !!(items && items.some(function (i) { return i.model; })),
 			cloud: ctx.cloud.connected,
-			tryon: !!s.tryon.enabled && items && items.some(function (i) { return i.tryon; })
+			tryon: !!s.tryon.enabled && !!tracker.info.source && items && items.some(function (i) { return i.tryon; })
 		};
 		var checklist = [
 			{ key: 'place', title: __('Choose where the 3D view appears', 'ar-vr-3d-model-try-on'), text: __('In the product gallery, a button with a popup, or a tab.', 'ar-vr-3d-model-try-on'), action: __('Placement', 'ar-vr-3d-model-try-on'), go: function () { ctx.go('placement'); } },
@@ -354,16 +354,79 @@
 			}));
 	}
 
-	/** AR-182: Try-on on the new design: one pane, four groups, every setting from the map. */
-	function TryonPage(ctx) {
-		var t = ctx.settings.tryon;
-		var _busy = useState(''), busy = _busy[0], setBusy = _busy[1];
-		var _tr = useState(boot.tracker || {}), tracker = _tr[0], setTracker = _tr[1];
-		var _err = useState(''), err = _err[0], setErr = _err[1];
-		function files(method) {
-			setBusy(method); setErr('');
-			UI.api('/tracker', { method: method }).then(function (res) { setTracker(res.tracker); ctx.replace(res.settings); setBusy(''); }, function (e) { setErr(UI.message(e)); setBusy(''); });
+	/**
+	 * AR-196: the try-on's face tracker: what this shop has, and the one-time download. Kept outside
+	 * the screens, so the download goes on (and is still shown) while the owner opens another one.
+	 */
+	var tracker = {
+		info: boot.tracker || {}, busy: false, error: '', views: [],
+		set: function (change) {
+			Object.assign(tracker, change);
+			tracker.views.slice().forEach(function (draw) { draw(); });
+		},
+		/** One file a request; then the files are opened from this browser; only then shoppers get them. */
+		download: function () {
+			if (tracker.busy) return;
+			tracker.set({ busy: true, error: '' });
+			next().then(check).then(function () { return UI.api('/tracker', { method: 'POST' }); }).then(function (res) {
+				tracker.set({ info: res.tracker, busy: false });
+			}, function (e) { tracker.set({ busy: false, error: UI.message(e) }); });
+			function next() {
+				return UI.api('/tracker', { method: 'POST', data: { step: true } }).then(function (res) {
+					var more = res.tracker.done > (tracker.info.done || 0);
+					tracker.set({ info: res.tracker });
+					if (res.tracker.present) return null;
+					return more ? next() : Promise.reject({});
+				});
+			}
+			function check() {
+				return Promise.all((tracker.info.check || []).map(function (url) {
+					return fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (r) { if (!r.ok) throw r; });
+				})).catch(function () {
+					throw { message: __('The tracker is on your site, but your server does not let browsers open it. Nothing was changed for shoppers. Ask your host to allow .task and .wasm files in wp-content/uploads/atlasar, then try again.', 'ar-vr-3d-model-try-on') };
+				});
+			}
 		}
+	};
+
+	/** Redraw this screen when the tracker changes. */
+	function useTracker() {
+		var draw = useState(0)[1];
+		useEffect(function () {
+			function again() { draw(function (n) { return n + 1; }); }
+			tracker.views.push(again);
+			return function () { tracker.views = tracker.views.filter(function (v) { return v !== again; }); };
+		}, []);
+		return tracker;
+	}
+
+	/** The section's badge and text for each situation. */
+	function trackerWords(tr) {
+		if (tr.busy) return { badge: __('Downloading', 'ar-vr-3d-model-try-on'), tone: '', text: __('You can keep working. Try-on is ready when this is done.', 'ar-vr-3d-model-try-on') };
+		if (tr.info.source === 'self') return { badge: __('Ready on your site', 'ar-vr-3d-model-try-on'), tone: 'ok', text: __('Shoppers get the tracker from your own shop. It loads only after a shopper allows the camera.', 'ar-vr-3d-model-try-on') };
+		if (tr.info.source === 'cdn') return { badge: __('Loaded from Google and jsDelivr', 'ar-vr-3d-model-try-on'), tone: '', text: __('Your try-on keeps working as it does today: each shopper’s browser gets the tracker from Google and jsDelivr. Download it once, and shoppers get it from your own shop instead.', 'ar-vr-3d-model-try-on') };
+		return { badge: __('Needed for try-on', 'ar-vr-3d-model-try-on'), tone: 'note', text: __('Try-on needs a face tracker to place glasses and caps. Download it once to your site (about 15 MB). The try-on button shows in your shop after that.', 'ar-vr-3d-model-try-on') };
+	}
+
+	function TrackerBox(props) {
+		var tr = props.tracker, ready = tr.info.source === 'self', total = tr.info.total || 0;
+		var pct = total ? Math.round((tr.info.done || 0) / total * 100) : 0;
+		var mb = String(Math.round(total / 1000000));
+		return el('div', { className: 'atlas-ar-tracker' },
+			el('p', null, trackerWords(tr).text),
+			!tr.busy && !ready ? el(Fragment, null,
+				el(C.Button, { variant: 'primary', onClick: tr.download }, tr.error ? __('Try again', 'ar-vr-3d-model-try-on') : sprintf(/* translators: %s: size in megabytes */ __('Download the face tracker (%s MB)', 'ar-vr-3d-model-try-on'), mb)),
+				el('p', { className: 'description' }, __('MediaPipe by Google, free and open source (Apache 2.0). Your site gets it from jsDelivr and Google, only when you click.', 'ar-vr-3d-model-try-on'))) : null,
+			tr.busy ? el('div', { className: 'atlas-ar-tracker-bar', role: 'progressbar', 'aria-label': __('Downloading the face tracker', 'ar-vr-3d-model-try-on'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct },
+				el('span', { style: { width: pct + '%' } })) : null,
+			el('p', { role: 'status', className: 'atlas-ar-tracker-status' + (tr.busy ? '' : tr.error ? ' is-error' : ready ? ' is-ok' : '') },
+				tr.busy ? sprintf(/* translators: %s: percent */ __('Downloading… %s%%', 'ar-vr-3d-model-try-on'), String(pct))
+					: tr.error || (ready ? sprintf(/* translators: %s: size in megabytes */ __('Downloaded and checked · %s MB', 'ar-vr-3d-model-try-on'), mb) : '')));
+	}
+
+	/** AR-182: Try-on on the new design: one pane, every setting from the map. */
+	function TryonPage(ctx) {
+		var tr = useTracker();
 		var cats = [
 			[__('Glasses', 'ar-vr-3d-model-try-on'), __('Sunglasses and frames on the nose', 'ar-vr-3d-model-try-on'), true],
 			[__('Caps and hats', 'ar-vr-3d-model-try-on'), __('On the head, above the forehead', 'ar-vr-3d-model-try-on'), true],
@@ -371,31 +434,23 @@
 			[__('Lips and make-up', 'ar-vr-3d-model-try-on'), __('Lipstick shades on the lips', 'ar-vr-3d-model-try-on'), false],
 			[__('Rings and watches', 'ar-vr-3d-model-try-on'), __('On the hand and wrist', 'ar-vr-3d-model-try-on'), false]
 		];
-		// The face-tracking files on this site: download, again, or remove (its own REST calls, as before).
-		var filesRow = t.tracker === 'self' ? el('div', { className: 'atlas-ar-row atlas-ar-files-row' },
-			tracker.present
-				? el(Fragment, null, el('span', { className: 'atlas-ar-saved' }, sprintf(__('On this site (%s).', 'ar-vr-3d-model-try-on'), UI.size(tracker.size))),
-					el(C.Button, { variant: 'secondary', isBusy: busy === 'POST', disabled: !!busy, onClick: function () { files('POST'); } }, __('Download again', 'ar-vr-3d-model-try-on')),
-					el(C.Button, { variant: 'tertiary', isDestructive: true, disabled: !!busy, onClick: function () { files('DELETE'); } }, __('Remove', 'ar-vr-3d-model-try-on')))
-				: el(Fragment, null, el(C.Button, { variant: 'secondary', isBusy: busy === 'POST', disabled: !!busy, onClick: function () { files('POST'); } }, __('Download the files to this site', 'ar-vr-3d-model-try-on')),
-					el('span', { className: 'description' }, __('Until they are here, the CDN is used.', 'ar-vr-3d-model-try-on')))) : null;
 		return el(Fragment, null,
 			el(UI.Head, { lead: __('Shoppers see your product on their own face with the camera. Everything happens on their device; no picture or video is sent anywhere.', 'ar-vr-3d-model-try-on') }),
 			el(UI.Section, { className: 'atlas-ar-fields-box' },
 				el(UI.Fields, {
 					where: { screen: 'tryon' }, settings: ctx.settings, set: ctx.set,
+					badges: { tracker: el(UI.Chip, { tone: trackerWords(tr).tone }, trackerWords(tr).badge) },
 					intros: {
 						types: el(Fragment, null,
 							el('p', { className: 'description' }, __('Choose the type in each product’s AtlasAR panel.', 'ar-vr-3d-model-try-on')),
 							el('div', { className: 'atlas-ar-cats' }, cats.map(function (c) {
 								return el('div', { key: c[0], className: 'atlas-ar-cat' + (c[2] ? ' is-on' : '') },
 									el('strong', null, c[0]), el('span', { className: 'atlas-ar-badge' + (c[2] ? '' : ' atlas-ar-badge--muted') }, c[2] ? __('Included', 'ar-vr-3d-model-try-on') : __('Coming later', 'ar-vr-3d-model-try-on')), el('span', null, c[1]));
-							}))),
-						files: el('p', { className: 'description' }, __('About 15 MB, loaded only after the shopper allows the camera.', 'ar-vr-3d-model-try-on'))
+							})))
 					},
 					after: {
 						'tryon.snapshot': el(UI.ProNote, { where: 'tryon', spot: 'tryon_hd' }, __('AtlasAR Pro removes the label, saves photos in HD and shows the product in real 3D that turns with the head.', 'ar-vr-3d-model-try-on')),
-						'tryon.tracker': el(Fragment, null, filesRow, err ? el(C.Notice, { status: 'error', isDismissible: false }, err) : null)
+						'tryon.tracker': el(TrackerBox, { tracker: tr })
 					}
 				})));
 	}
@@ -816,7 +871,9 @@
 					{ value: 'off', title: __('Not now', 'ar-vr-3d-model-try-on'), text: __('You can turn it on later under Try-on.', 'ar-vr-3d-model-try-on') }
 				]
 			}),
-			s.tryon.enabled ? el(C.TextControl, { label: __('Button text', 'ar-vr-3d-model-try-on'), value: s.tryon.label, onChange: function (v) { ctx.set('tryon', 'label', v); } }) : null);
+			s.tryon.enabled ? el(C.TextControl, { label: __('Button text', 'ar-vr-3d-model-try-on'), value: s.tryon.label, onChange: function (v) { ctx.set('tryon', 'label', v); } }) : null,
+			// AR-196: the button needs the face tracker; the download is on the Try-on screen.
+			s.tryon.enabled && !tracker.info.source ? el('p', { className: 'description' }, __('One more step after this setup: download the face tracker once in AtlasAR › Try-on (about 15 MB). The button shows in your shop after that.', 'ar-vr-3d-model-try-on')) : null);
 		else if (step.id === 'cloud') body = el(Fragment, null,
 			el('h2', null, __('Connect AtlasAR Cloud', 'ar-vr-3d-model-try-on'), ' ', el('span', { className: 'atlas-ar-badge' }, __('Free plan — no card needed', 'ar-vr-3d-model-try-on'))),
 			el('p', null, __('Your 3D models get faster and easier. Optional: you can skip this and connect later.', 'ar-vr-3d-model-try-on')),

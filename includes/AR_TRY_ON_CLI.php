@@ -449,12 +449,12 @@ class AR_TRY_ON_CLI {
 	}
 
 	/**
-	 * The try-on's face-tracking files on this site (instead of the public CDN).
+	 * The try-on's face tracker on this site (AR-196).
 	 *
 	 * ## OPTIONS
 	 *
 	 * <action>
-	 * : status | download (and use them) | remove (back to the CDN)
+	 * : status | download (and use it) | remove
 	 */
 	public static function tryon_files( $args ) {
 		$action = isset( $args[0] ) ? $args[0] : 'status';
@@ -463,17 +463,16 @@ class AR_TRY_ON_CLI {
 			if ( is_wp_error( $res ) ) {
 				WP_CLI::error( $res->get_error_message() );
 			}
-			AR_TRY_ON_Settings::update( array( 'tryon' => array( 'tracker' => 'self' ) ) );
-			WP_CLI::success( 'Downloaded (' . size_format( $res['size'] ) . '); the try-on uses them now.' );
+			AR_TRY_ON_Tracker_Files::use_local();
+			WP_CLI::success( 'Downloaded and checked (' . size_format( $res['total'] ) . '); shoppers get it from this site now.' );
 			return;
 		}
 		if ( 'remove' === $action ) {
-			AR_TRY_ON_Tracker_Files::remove();
-			AR_TRY_ON_Settings::update( array( 'tryon' => array( 'tracker' => 'cdn' ) ) );
-			WP_CLI::success( 'Removed; the try-on uses the public CDN.' );
+			$res = AR_TRY_ON_Tracker_Files::remove();
+			WP_CLI::success( 'cdn' === $res['source'] ? 'Removed; shoppers get it from jsDelivr and Google again.' : 'Removed; the try-on button is hidden until the next download.' );
 			return;
 		}
-		self::print_value( AR_TRY_ON_Tracker_Files::status() + array( 'used' => AR_TRY_ON_Settings::get( 'tryon.tracker' ) ), 'json' );
+		self::print_value( AR_TRY_ON_Tracker_Files::status(), 'json' );
 	}
 
 	/**

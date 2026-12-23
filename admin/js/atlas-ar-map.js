@@ -132,9 +132,9 @@
 			// One pane, four groups (no tabs).
 			sections: [
 				{ id: '', label: '' },
+				{ id: 'tracker', label: __('Face tracker', 'ar-vr-3d-model-try-on') },
 				{ id: 'types', label: __('Product types', 'ar-vr-3d-model-try-on') },
-				{ id: 'shown', label: __('What shoppers see', 'ar-vr-3d-model-try-on') },
-				{ id: 'files', label: __('Face-tracking files', 'ar-vr-3d-model-try-on') }
+				{ id: 'shown', label: __('What shoppers see', 'ar-vr-3d-model-try-on') }
 			]
 		},
 		{
@@ -581,15 +581,12 @@
 			en: 'photo snapshot picture save download selfie'
 		},
 		{
-			id: 'tryon.tracker', screen: 'tryon', section: 'files', control: 'radio', hideLabel: true,
-			label: __('Load the face-tracking files', 'ar-vr-3d-model-try-on'),
-			options: [
-				{ value: 'cdn', label: __('From the public CDN (default) — jsDelivr and Google; listed under External services in the readme', 'ar-vr-3d-model-try-on') },
-				{ value: 'self', label: __('From this site — downloaded once into your uploads folder; no third-party request', 'ar-vr-3d-model-try-on') }
-			],
+			// AR-196: a download, not a saved value: the Try-on screen draws it, the search finds it.
+			id: 'tryon.tracker', screen: 'tryon', section: 'tracker', control: 'custom',
+			label: __('Face tracker', 'ar-vr-3d-model-try-on'),
 			/* translators: search words for this setting, comma separated. */
-			keywords: __('face tracking files, CDN, download, this site', 'ar-vr-3d-model-try-on'),
-			en: 'face tracking files tracker cdn jsdelivr google self host download local mediapipe'
+			keywords: __('face tracker, face tracking files, download, CDN', 'ar-vr-3d-model-try-on'),
+			en: 'face tracker face tracking files download cdn jsdelivr google self host local mediapipe'
 		},
 		/* Settings › General */
 		{

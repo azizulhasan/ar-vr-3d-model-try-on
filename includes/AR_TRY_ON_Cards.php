@@ -149,9 +149,9 @@ class AR_TRY_ON_Cards {
 			return self::$decided[ $key ] = $off; // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.Found
 		}
 		$kind   = '' !== $product['tryon'] ? $product['tryon'] : ( 'wall' === $product['ar_placement'] ? 'wall' : '3d' );
-		$action = '' !== $product['tryon'] && $tryon['enabled'] ? 'tryon' : 'popup';
+		$action = '' !== $product['tryon'] && AR_TRY_ON_Viewer::tryon_ready() ? 'tryon' : 'popup';
 		if ( 'popup' === $action && ! $model ) {
-			return self::$decided[ $key ] = $off; // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.Found -- a photo try-on with try-on switched off: nothing to open
+			return self::$decided[ $key ] = $off; // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.Found -- a photo try-on with try-on switched off or without its face tracker: nothing to open
 		}
 		$decision = array(
 			'button' => $forced || (bool) $cards['button'],
@@ -174,7 +174,7 @@ class AR_TRY_ON_Cards {
 		if ( ! in_array( $decision['kind'], self::KINDS, true ) ) {
 			$decision['kind'] = '3d';
 		}
-		$decision['action'] = 'tryon' === $decision['action'] ? 'tryon' : 'popup';
+		$decision['action'] = 'tryon' === $decision['action'] && AR_TRY_ON_Viewer::tryon_ready() ? 'tryon' : 'popup';
 		$decision['media']  = '3d' === $decision['media'] && $model ? '3d' : 'image';
 		$decision['label']  = '' !== trim( (string) $decision['label'] ) ? (string) $decision['label'] : ( 'tryon' === $decision['action'] ? $tryon['label'] : __( 'View in 3D and AR', 'ar-vr-3d-model-try-on' ) );
 		return self::$decided[ $key ] = $decision; // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.Found
