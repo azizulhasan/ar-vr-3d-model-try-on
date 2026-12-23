@@ -220,6 +220,9 @@ class AR_TRY_ON_Library {
 			return $file;
 		}
 		$saved = self::store_file( $id, $file['kind'], $file['tmp'], $file['name'] );
+		if ( ! is_wp_error( $saved ) && 'glb' === $file['kind'] ) {
+			delete_post_meta( $id, AR_TRY_ON_Claude::GENERATOR_META ); // someone's own model now, not the one an AI made
+		}
 		return is_wp_error( $saved ) ? $saved : self::get( $id );
 	}
 
@@ -337,6 +340,7 @@ class AR_TRY_ON_Library {
 			'used_by'   => $used,
 			'date'      => get_post_time( 'c', true, $post ),
 			'optimised' => is_array( $optimised ) ? $optimised : null,
+			'generator' => 'claude' === get_post_meta( $id, AR_TRY_ON_Claude::GENERATOR_META, true ) ? 'claude' : '',
 		);
 		// What would make it show white, wrong-sized or slow (cached until the GLB changes).
 		$model['health'] = AR_TRY_ON_Health::check( $id, $model );

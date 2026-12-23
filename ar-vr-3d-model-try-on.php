@@ -196,6 +196,7 @@ function atlas_ar_run() {
 	// AR-133: AtlasAR Cloud checking this site (moving it to another email). atlas_ar_run() runs on
 	// `init`, before any output: answered here, then the request ends.
 	\AR_TRY_ON\AR_TRY_ON_Cloud::answer_verify();
+	\AR_TRY_ON\AR_TRY_ON_Claude::init(); // "Make with Claude" in the 3D Library: brings a finished model in
 	\AR_TRY_ON\AR_TRY_ON_Elementor::init(); // AR-129: widget + live preview (only acts when Elementor runs)
 	add_action( 'rest_api_init', array( '\ATLAS_AR_API\AR_TRY_ON_Library_Routes', 'register' ) );
 	add_action( 'rest_api_init', array( '\ATLAS_AR_API\AR_TRY_ON_Admin_Routes', 'register' ) );

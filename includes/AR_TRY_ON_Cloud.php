@@ -90,6 +90,7 @@ class AR_TRY_ON_Cloud {
 			'links'         => self::links(),
 			'site_url'      => self::links()['dashboard'],
 			'my_email'      => (string) wp_get_current_user()->user_email,
+			'claude'        => AR_TRY_ON_Claude::offered(),
 		);
 		// AR-134: a site connected before webhooks (or whose last try failed) tries again, at most hourly.
 		if ( $out['connected'] && $out['available'] && ! $out['webhook'] && 'pending' !== $c['approval'] && ! get_transient( self::OPTION . '_webhook_try' ) ) {
@@ -99,6 +100,7 @@ class AR_TRY_ON_Cloud {
 		}
 		if ( $out['connected'] && $out['available'] ) {
 			$usage = $fresh ? false : get_transient( self::OPTION . '_usage' );
+			$ask   = false === $usage; // refreshing anyway: ask about "Make with Claude" too
 			if ( false === $usage ) {
 				$res = self::request( 'GET', '/v1/usage' );
 				if ( is_wp_error( $res ) ) {
@@ -131,6 +133,7 @@ class AR_TRY_ON_Cloud {
 			if ( ! empty( $out['usage']['plan'] ) ) {
 				$out['plan'] = $out['usage']['plan'];
 			}
+			$out['claude'] = AR_TRY_ON_Claude::offered( $ask );
 		}
 		return $out;
 	}
@@ -259,6 +262,7 @@ class AR_TRY_ON_Cloud {
 		delete_option( self::OPTION );
 		delete_transient( self::OPTION . '_usage' );
 		delete_transient( self::OPTION . '_caps' ); // AR-174
+		AR_TRY_ON_Claude::forget_offer();
 		return self::status();
 	}
 
@@ -479,6 +483,7 @@ class AR_TRY_ON_Cloud {
 		update_option( self::OPTION, $c, false );
 		delete_transient( self::OPTION . '_usage' );
 		delete_transient( self::OPTION . '_caps' ); // AR-174
+		AR_TRY_ON_Claude::forget_offer();
 	}
 
 	private static function valid_key( $key ) {
@@ -523,6 +528,16 @@ class AR_TRY_ON_Cloud {
 				return __( 'AtlasAR Cloud is busy. Please try again in a minute.', 'ar-vr-3d-model-try-on' );
 			case 'generation_unavailable':
 				return __( 'Photo to 3D is not switched on at AtlasAR Cloud right now. Please try again later.', 'ar-vr-3d-model-try-on' );
+			case 'claude_closed':
+				return __( 'Making models with Claude is not available right now.', 'ar-vr-3d-model-try-on' );
+			case 'claude_limit_reached':
+				return __( 'You have used all your models made with Claude.', 'ar-vr-3d-model-try-on' );
+			case 'claude_no_credit':
+				return __( 'The free credit for models made with Claude is used up for now.', 'ar-vr-3d-model-try-on' );
+			case 'consent_required':
+				return __( 'Confirm that the photo may be sent before you make the model.', 'ar-vr-3d-model-try-on' );
+			case 'invalid_image':
+				return __( 'AtlasAR Cloud could not read this photo. Choose another JPEG, PNG or WebP photo.', 'ar-vr-3d-model-try-on' );
 			case 'file_too_large':
 				return __( 'The file is too large for AtlasAR Cloud (3D models up to 50 MB, photos up to 25 MB).', 'ar-vr-3d-model-try-on' );
 			case 'project_exists':

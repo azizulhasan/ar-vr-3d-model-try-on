@@ -16,6 +16,9 @@
  *   POST   /library/<id>/cloud            optimise on AtlasAR Cloud { height_cm }; GET = check / fetch it
  *   GET    /library/free                  AR-144: search the free 3D model library on AtlasAR Cloud (q, category, page)
  *   POST   /library/free/<lib_…>          download a free library model into the 3D Library
+ *   GET    /library/claude                "Make with Claude": the offer and the running or just finished job
+ *   POST   /library/claude                send a photo { photo or photo_id, name, height_cm, consent }
+ *   DELETE /library/claude                the finished job was seen (a running one stays)
  *
  * Every route needs a logged-in user with the right capability; WordPress checks the REST nonce.
  *
@@ -24,6 +27,7 @@
 
 namespace ATLAS_AR_API;
 
+use AR_TRY_ON\AR_TRY_ON_Claude;
 use AR_TRY_ON\AR_TRY_ON_Library;
 use AR_TRY_ON\AR_TRY_ON_Product;
 
@@ -184,6 +188,42 @@ class AR_TRY_ON_Library_Routes {
 				'schema'              => $model,
 			)
 		);
+		$claude = array( __CLASS__, 'can_use_claude' );
+		self::route(
+			'/library/claude',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( __CLASS__, 'claude_get' ),
+					'permission_callback' => $claude,
+					'label'               => __( 'Check “Make with Claude”', 'ar-vr-3d-model-try-on' ),
+					'description'         => __( 'Whether a 3D model can be made with Claude now: offer.status (open, no_credit, closed, connect, pending, unknown), offer.left of offer.limit, and the job: working, ready (with the model), failed or unsaved, or null. A finished model is added to the 3D Library by this call.', 'ar-vr-3d-model-try-on' ),
+					'args'                => array(
+						'fresh' => self::arg( 'boolean', 'Ask AtlasAR Cloud now instead of using the answer of the last 10 minutes.', array( 'default' => false ) ),
+					),
+				),
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( __CLASS__, 'claude_start' ),
+					'permission_callback' => $claude,
+					'label'               => __( 'Make a 3D model with Claude', 'ar-vr-3d-model-try-on' ),
+					'description'         => __( 'Sends one product photo (JPEG, PNG or WebP, up to 25 MB) through AtlasAR Cloud to Anthropic, whose AI Claude builds a 3D model at the real height. Uses one of the user’s few models for life; a failed one does not count. Takes about two minutes: call GET on this route until the job is ready.', 'ar-vr-3d-model-try-on' ),
+					'args'                => array(
+						'photo_id'  => self::arg( 'integer', 'A photo from the Media Library (instead of uploading one as the multipart field photo).', array( 'default' => 0, 'minimum' => 0, 'sanitize_callback' => 'absint' ) ),
+						'name'      => self::arg( 'string', 'The model’s name in the 3D Library.', array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) ),
+						'height_cm' => self::arg( 'number', 'The product’s real height in centimetres (0.5–1000).', array( 'required' => true ) ),
+						'consent'   => self::arg( 'boolean', 'true: the user may use this photo and agrees that it is sent to AtlasAR Cloud and Anthropic, which may keep it for up to 30 days.', array( 'required' => true ) ),
+					),
+				),
+				array(
+					'methods'             => \WP_REST_Server::DELETABLE,
+					'callback'            => array( __CLASS__, 'claude_dismiss' ),
+					'permission_callback' => $claude,
+					'label'               => __( 'Clear the finished “Make with Claude” job', 'ar-vr-3d-model-try-on' ),
+					'description'         => __( 'Marks the finished or failed job as seen. The model stays in the 3D Library; a running job is not stopped.', 'ar-vr-3d-model-try-on' ),
+				),
+			)
+		);
 		self::route(
 			'/library/(?P<id>\d+)/cloud',
 			array(
@@ -278,6 +318,7 @@ class AR_TRY_ON_Library_Routes {
 					'type'        => array( 'object', 'null' ),
 					'description' => 'How it was optimised: by (browser | cloud), before / after size in bytes, triangles, budget, height_cm; null when not optimised.',
 				),
+				'generator' => array( 'type' => 'string', 'enum' => array( '', 'claude' ), 'description' => 'The AI that built the model: claude, or empty.' ),
 			),
 		);
 	}
@@ -290,6 +331,11 @@ class AR_TRY_ON_Library_Routes {
 	 */
 	public static function can_use() {
 		return current_user_can( 'upload_files' );
+	}
+
+	/** Uses models of the whole shop's allowance: people who manage its content, not authors. */
+	public static function can_use_claude() {
+		return AR_TRY_ON_Claude::can_use();
 	}
 
 	/** AR-177: read one model: only a model the user may see (an Author's own; every model for Editors). */
@@ -477,6 +523,40 @@ class AR_TRY_ON_Library_Routes {
 
 	public static function free_import( \WP_REST_Request $r ) {
 		return self::answer( \AR_TRY_ON\AR_TRY_ON_Cloud::library_import( (string) $r['lib'] ) );
+	}
+
+	public static function claude_get( \WP_REST_Request $r ) {
+		$job = AR_TRY_ON_Claude::check(); // first: a model that just finished changes the count
+		return self::claude_answer( $job, (bool) $r['fresh'] );
+	}
+
+	public static function claude_start( \WP_REST_Request $r ) {
+		if ( true !== $r['consent'] ) {
+			return new \WP_Error( 'atlas_ar_consent', __( 'Confirm that the photo may be sent before you make the model.', 'ar-vr-3d-model-try-on' ), array( 'status' => 400 ) );
+		}
+		$uploads = self::uploads( $r, 'photo' );
+		$id      = (int) $r['photo_id'];
+		if ( $uploads ) {
+			$photo = array( 'path' => $uploads[0]['tmp_name'], 'photo_id' => 0 );
+		} elseif ( $id && 'attachment' === get_post_type( $id ) && current_user_can( 'read_post', $id ) ) {
+			$photo = array( 'path' => (string) get_attached_file( $id ), 'photo_id' => $id );
+		} else {
+			return new \WP_Error( 'atlas_ar_photo', __( 'Choose a photo of the product.', 'ar-vr-3d-model-try-on' ), array( 'status' => 400 ) );
+		}
+		$job = AR_TRY_ON_Claude::start( $photo, (string) $r['name'], (float) $r['height_cm'] );
+		return is_wp_error( $job ) ? self::answer( $job ) : self::claude_answer( $job, true );
+	}
+
+	public static function claude_dismiss() {
+		AR_TRY_ON_Claude::dismiss();
+		return self::claude_answer( AR_TRY_ON_Claude::job(), false );
+	}
+
+	private static function claude_answer( $job, $fresh ) {
+		if ( isset( $job['model'] ) ) {
+			$job['model'] = AR_TRY_ON_Library::for_user( $job['model'] );
+		}
+		return array( 'offer' => AR_TRY_ON_Claude::offer( true, $fresh ), 'job' => $job );
 	}
 
 	/* --------------------------------------------------------------------- helpers */

@@ -376,7 +376,7 @@
 			return el('li', { key: k, className: 'atlas-ar-file' },
 				el('span', { className: 'atlas-ar-chip atlas-ar-chip--' + k }, KIND_LABEL[k]),
 				el('a', { className: 'atlas-ar-file-name', href: f.url, target: '_blank', rel: 'noopener noreferrer' }, f.name),
-				el('span', { className: 'atlas-ar-file-meta' }, size(f.size)),
+				el('span', { className: 'atlas-ar-file-meta' }, size(f.size) + (k === 'glb' && m.generator === 'claude' ? ' · ' + __('made with Claude', 'ar-vr-3d-model-try-on') : '')),
 				el(FileButton, { variant: 'link', busy: busy === 'file', accept: '.' + (k === 'glb' ? 'glb,.gltf' : k === 'usdz' ? 'usdz' : k === 'poster' ? 'jpg,.jpeg,.png,.webp' : 'obj,.fbx'), onFiles: function (fs) { addFile(fs[0]); } }, __('Replace', 'ar-vr-3d-model-try-on')),
 				k !== 'glb' ? el(C.Button, { variant: 'link', isDestructive: true, disabled: !!busy, onClick: function () { removeFile(k); } }, __('Remove', 'ar-vr-3d-model-try-on')) : null
 			);
@@ -918,6 +918,20 @@
 				return load(true, 1).then(function () { if (ids && ids.length) setSel(ids[ids.length - 1]); });
 			}
 		};
+		/**
+		 * Action atlasAr.library.refresh: an add-on's button came or went (the row is drawn again), or
+		 * with { reload: true } a model arrived in the background (the chosen model stays chosen).
+		 */
+		var _draw = useState(0), redraw = _draw[1];
+		var refresh = useRef(null);
+		refresh.current = function (what) {
+			if (what && what.reload) load(true); else redraw(function (n) { return n + 1; });
+		};
+		useEffect(function () {
+			if (!wp.hooks) return undefined;
+			wp.hooks.addAction('atlasAr.library.refresh', 'atlas-ar/library-browser', function (what) { refresh.current(what); });
+			return function () { wp.hooks.removeAction('atlasAr.library.refresh', 'atlas-ar/library-browser'); };
+		}, []);
 
 		return el('div', { className: 'atlas-ar-browser' },
 			// AR-168 (design system): the ways to add models in one row, "Upload 3D files" the one primary.

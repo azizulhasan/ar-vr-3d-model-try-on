@@ -427,6 +427,10 @@
 			return href ? el('a', { href: href, target: '_blank', rel: 'noopener noreferrer' }, text) : null;
 		}
 		// AR-138: what the shop gets, in plain words (all of it true for this plugin today).
+		// Only while the offer is on (cloud.claude: how many models it gives, 0 when it is off).
+		var claude = cloud.claude ? el(wp.element.Fragment, null, ' ',
+			el('strong', null, __('Make with Claude: ', 'ar-vr-3d-model-try-on')),
+			sprintf(_n('%d free 3D model from a product photo, in Free and Pro.', '%d free 3D models from product photos, in Free and Pro.', cloud.claude, 'ar-vr-3d-model-try-on'), cloud.claude)) : null;
 		var benefits = el('div', { className: 'atlas-ar-cloud-benefits' },
 			el('div', { className: 'atlas-ar-cloud-benefit' },
 				el('strong', null, __('Pages load faster', 'ar-vr-3d-model-try-on')),
@@ -442,7 +446,7 @@
 				el('span', null, __('Send a model and keep working: the lighter file replaces it on your site by itself, the original is kept.', 'ar-vr-3d-model-try-on'))),
 			el('p', { className: 'atlas-ar-cloud-plans' },
 				el('strong', null, __('Free plan: ', 'ar-vr-3d-model-try-on')), __('20 optimisations a month, no card needed. An optimisation makes one of your existing models lighter; it does not create a new model.', 'ar-vr-3d-model-try-on'), ' ',
-				el('strong', null, __('With AtlasAR Pro: ', 'ar-vr-3d-model-try-on')), __('Premium is included: no monthly limit on optimisations, optimise in bulk, and photo to 3D (making new 3D models with AI).', 'ar-vr-3d-model-try-on')));
+				el('strong', null, __('With AtlasAR Pro: ', 'ar-vr-3d-model-try-on')), __('Premium is included: no monthly limit on optimisations, optimise in bulk, and photo to 3D (making new 3D models with AI).', 'ar-vr-3d-model-try-on'), claude));
 		var steps = el('div', { className: 'atlas-ar-cloud-steps' },
 			el('h3', null, __('How connecting works', 'ar-vr-3d-model-try-on')),
 			el('ol', null,
@@ -482,6 +486,7 @@
 					' · ', __('Plan: ', 'ar-vr-3d-model-try-on'), cloud.plan || 'free') : null,
 				cloud.error ? el(C.Notice, { status: 'error', isDismissible: false }, cloud.error) : null,
 				cloud.approval !== 'pending' ? el('p', { className: 'description' }, __('Next: open the 3D Library, choose a model and click "Optimise on AtlasAR Cloud".', 'ar-vr-3d-model-try-on')) : null,
+				claude ? el('p', { className: 'description' }, claude) : null,
 				cloud.approval !== 'pending' ? el('p', { className: 'description' }, cloud.webhook
 					? __('Instant updates are on: a finished model arrives even when no AtlasAR page is open.', 'ar-vr-3d-model-try-on')
 					: sprintf(__('Instant updates are off (%s): finished models arrive the next time you open the 3D Library.', 'ar-vr-3d-model-try-on'), cloud.webhook_error || __('not set up yet', 'ar-vr-3d-model-try-on'))) : null,
@@ -541,7 +546,9 @@
 				id: 'ai', render: function () {
 					return el(UI.Section, { title: __('Meshy AI and Tripo3D', 'ar-vr-3d-model-try-on'), lead: __('Make 3D models from a product photo or a text, with your own Meshy or Tripo account, right in the product editor.', 'ar-vr-3d-model-try-on') },
 						el(UI.ProNote, { where: 'integrations', spot: 'photo_to_3d' }, __('Photo to 3D comes with AtlasAR Pro (AtlasAR Cloud, Meshy AI or Tripo3D).', 'ar-vr-3d-model-try-on')),
-						el('p', { className: 'description' }, __('With AtlasAR you upload your own models to the 3D Library and optimise them.', 'ar-vr-3d-model-try-on')));
+						el('p', { className: 'description' }, ctx.cloud && ctx.cloud.claude
+							? sprintf(_n('With AtlasAR you upload your own models to the 3D Library, make flat products in your browser, make %d model with Claude and optimise models.', 'With AtlasAR you upload your own models to the 3D Library, make flat products in your browser, make %d models with Claude and optimise models.', ctx.cloud.claude, 'ar-vr-3d-model-try-on'), ctx.cloud.claude)
+							: __('With AtlasAR you upload your own models to the 3D Library and optimise them.', 'ar-vr-3d-model-try-on')));
 				}
 			}
 		], ctx);
