@@ -102,7 +102,7 @@
 	function Facts(props) {
 		var rows = [
 			[__('What it is', 'ar-vr-3d-model-try-on'), __('Claude, the AI made by Anthropic, looks at your photo and builds a 3D model at the product’s real size.', 'ar-vr-3d-model-try-on')],
-			[__('Who it is for', 'ar-vr-3d-model-try-on'), sprintf(_n('Every AtlasAR user, Free or Pro: %d model in total, not per month.', 'Every AtlasAR user, Free or Pro: %d models in total, not per month.', props.offer.limit, 'ar-vr-3d-model-try-on'), props.offer.limit)],
+			[__('Who it is for', 'ar-vr-3d-model-try-on'), sprintf(_n('Every AtlasAR user, Free or Pro: up to %d model in total, not per month, while the credit lasts.', 'Every AtlasAR user, Free or Pro: up to %d models in total, not per month, while the credit lasts.', props.offer.limit, 'ar-vr-3d-model-try-on'), props.offer.limit)],
 			[__('What to use it for', 'ar-vr-3d-model-try-on'), __('Products with a shape, such as a mug, a lamp or a stool. For posters and rugs, “3D model from a photo” has no limit.', 'ar-vr-3d-model-try-on')],
 			[__('What counts', 'ar-vr-3d-model-try-on'), __('A finished model counts, even if you do not use it. A failed one does not.', 'ar-vr-3d-model-try-on')],
 			[__('When it ends', 'ar-vr-3d-model-try-on'), __('There is no fixed end date. It runs only while its credit lasts, and it may be changed or stopped.', 'ar-vr-3d-model-try-on')],
@@ -200,7 +200,7 @@
 			el('div', { role: 'status' },
 				el(Title, { focus: props.focus }, sprintf(__('Claude is building “%s”', 'ar-vr-3d-model-try-on'), props.job.name)),
 				C.ProgressBar ? el(C.ProgressBar, { className: 'atlas-ar-claude-progress' }) : el(C.Spinner, null),
-				el('p', null, __('This usually takes about two minutes.', 'ar-vr-3d-model-try-on')),
+				el('p', null, __('This usually takes 2 to 5 minutes.', 'ar-vr-3d-model-try-on')),
 				el('p', { className: 'description' }, __('You can close this window. The model appears in your 3D Library when it is ready.', 'ar-vr-3d-model-try-on')),
 				el(C.Button, Object.assign({}, SECOND, { onClick: props.onClose }), __('Close and keep working', 'ar-vr-3d-model-try-on'))));
 	}

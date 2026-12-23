@@ -207,7 +207,7 @@ class AR_TRY_ON_Library_Routes {
 					'callback'            => array( __CLASS__, 'claude_start' ),
 					'permission_callback' => $claude,
 					'label'               => __( 'Make a 3D model with Claude', 'ar-vr-3d-model-try-on' ),
-					'description'         => __( 'Sends one product photo (JPEG, PNG or WebP, up to 25 MB) through AtlasAR Cloud to Anthropic, whose AI Claude builds a 3D model at the real height. Uses one of the user’s few models for life; a failed one does not count. Takes about two minutes: call GET on this route until the job is ready.', 'ar-vr-3d-model-try-on' ),
+					'description'         => __( 'Sends one product photo (JPEG, PNG or WebP, up to 25 MB) through AtlasAR Cloud to Anthropic, whose AI Claude builds a 3D model at the real height. Uses one of the user’s few models for life; a failed one does not count. Takes about 2 to 5 minutes: call GET on this route until the job is ready.', 'ar-vr-3d-model-try-on' ),
 					'args'                => array(
 						'photo_id'  => self::arg( 'integer', 'A photo from the Media Library (instead of uploading one as the multipart field photo).', array( 'default' => 0, 'minimum' => 0, 'sanitize_callback' => 'absint' ) ),
 						'name'      => self::arg( 'string', 'The model’s name in the 3D Library.', array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) ),

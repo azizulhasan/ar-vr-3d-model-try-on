@@ -430,7 +430,7 @@
 		// Only while the offer is on (cloud.claude: how many models it gives, 0 when it is off).
 		var claude = cloud.claude ? el(wp.element.Fragment, null, ' ',
 			el('strong', null, __('Make with Claude: ', 'ar-vr-3d-model-try-on')),
-			sprintf(_n('%d free 3D model from a product photo, in Free and Pro.', '%d free 3D models from product photos, in Free and Pro.', cloud.claude, 'ar-vr-3d-model-try-on'), cloud.claude)) : null;
+			sprintf(_n('up to %d free 3D model from a product photo, in Free and Pro, while the credit lasts.', 'up to %d free 3D models from product photos, in Free and Pro, while the credit lasts.', cloud.claude, 'ar-vr-3d-model-try-on'), cloud.claude)) : null;
 		var benefits = el('div', { className: 'atlas-ar-cloud-benefits' },
 			el('div', { className: 'atlas-ar-cloud-benefit' },
 				el('strong', null, __('Pages load faster', 'ar-vr-3d-model-try-on')),
@@ -547,7 +547,7 @@
 					return el(UI.Section, { title: __('Meshy AI and Tripo3D', 'ar-vr-3d-model-try-on'), lead: __('Make 3D models from a product photo or a text, with your own Meshy or Tripo account, right in the product editor.', 'ar-vr-3d-model-try-on') },
 						el(UI.ProNote, { where: 'integrations', spot: 'photo_to_3d' }, __('Photo to 3D comes with AtlasAR Pro (AtlasAR Cloud, Meshy AI or Tripo3D).', 'ar-vr-3d-model-try-on')),
 						el('p', { className: 'description' }, ctx.cloud && ctx.cloud.claude
-							? sprintf(_n('With AtlasAR you upload your own models to the 3D Library, make flat products in your browser, make %d model with Claude and optimise models.', 'With AtlasAR you upload your own models to the 3D Library, make flat products in your browser, make %d models with Claude and optimise models.', ctx.cloud.claude, 'ar-vr-3d-model-try-on'), ctx.cloud.claude)
+							? sprintf(_n('With AtlasAR you upload your own models to the 3D Library, make flat products in your browser, make up to %d model with Claude and optimise models.', 'With AtlasAR you upload your own models to the 3D Library, make flat products in your browser, make up to %d models with Claude and optimise models.', ctx.cloud.claude, 'ar-vr-3d-model-try-on'), ctx.cloud.claude)
 							: __('With AtlasAR you upload your own models to the 3D Library and optimise them.', 'ar-vr-3d-model-try-on')));
 				}
 			}

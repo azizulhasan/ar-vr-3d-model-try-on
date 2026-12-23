@@ -36,7 +36,7 @@ A **3D model viewer for WordPress and WooCommerce** with augmented reality and a
 * **3D for the whole catalogue**: AtlasAR › Products › "Make 3D from product photos" turns every flat product without a 3D model (wall art, posters, canvases, rugs, tiles) into one at once, from its photo and its WooCommerce size, and shows it on the product.
 * **Make a 3D model from a photo (flat products)**: wall art, posters, canvas prints, framed pictures, rugs and tiles become a 3D model at their real size from one photo, in the 3D Library or right on the product, made in your browser (with the iPhone file too), free.
 * **Analytics**: see how shoppers use each product's 3D view (3D views, turned or zoomed, seen in AR, try-on), counted on your own site as daily totals, with no cookies and no personal data.
-* **Make with Claude**: with AtlasAR Cloud connected (free plan included), Claude, the AI made by Anthropic, builds a 3D model from one product photo at the real size. 5 models in total for every user, Free or Pro, while the offer's credit lasts.
+* **Make with Claude**: with AtlasAR Cloud connected (free plan included), Claude, the AI made by Anthropic, builds a 3D model from one product photo at the real size. Up to 5 models in total for every user, Free or Pro, while the offer's credit lasts.
 * **Free 3D models**: with AtlasAR Cloud connected (free plan included), search a library of ready-made, optimised 3D models and download one into your 3D Library with one click, at no cost.
 
 = AtlasAR Pro adds =
@@ -181,7 +181,7 @@ Yes. In AtlasAR › Placement › Product cards, turn on the "View in 3D and AR"
 The viewer loads only on pages that show a 3D view, the model only when it comes into view, and the try-on only after a click. Lighter files load faster: use Optimise.
 
 = What is AtlasAR Cloud? Do I need it? =
-An optional service by AtlasAiDev, with a free plan of 20 optimisations a month: it makes your existing models lighter at their real size and hosts them. Every user can also make 5 new 3D models in total from product photos with Claude, while the offer's credit lasts; photo to 3D without that limit is part of AtlasAR Pro. Connect it in **AtlasAR › Integrations** with your email; nothing is sent until you click a Cloud button. Everything else works without it.
+An optional service by AtlasAiDev, with a free plan of 20 optimisations a month: it makes your existing models lighter at their real size and hosts them. Every user can also make up to 5 new 3D models in total from product photos with Claude, while the offer's credit lasts; photo to 3D without that limit is part of AtlasAR Pro. Connect it in **AtlasAR › Integrations** with your email; nothing is sent until you click a Cloud button. Everything else works without it.
 
 = What does AtlasAR Pro add? =
 Hotspots, sizes on the 3D view, more models and WooCommerce variations, the try-on fit, 3D models made with AI from a photo or a description (AtlasAR Cloud, Meshy AI, Tripo3D), bulk optimisation and AtlasAR Cloud Premium. [See Pro →](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_pro)
