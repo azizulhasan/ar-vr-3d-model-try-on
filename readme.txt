@@ -1,4 +1,4 @@
-=== 3D Viewer – 3D Model Viewer – Augmented Reality – Virtual Try On  ===
+=== 3D Model Viewer – Augmented Reality – Virtual Try-On | AtlasAR ===
 Contributors: atlasaidev, hasanazizul
 Tags: 3d model viewer, augmented reality, virtual try on, woocommerce, 3d viewer
 Requires at least: 5.7
@@ -8,205 +8,234 @@ Stable tag: 3.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
-3D model viewer with WooCommerce AR and webcam virtual try-on for glasses & caps — view in 3D, place in AR on iOS & Android, no app needed.
+3D model viewer for WooCommerce and WordPress: AR in the customer's room, no app, and virtual try-on for glasses and caps.
 
 == Description ==
 
-A **3D model viewer for WordPress and WooCommerce** with augmented reality and a webcam **virtual try-on** for glasses and caps. Shoppers turn, zoom and inspect your products in 3D, place them in their room with their phone (Android and iPhone, no app), or see glasses and caps on their own face. Everything runs in the visitor's browser: the camera picture never leaves their device. Free, with no limit on models or products.
+AtlasAR is a **3D model viewer and augmented reality plugin for WordPress and WooCommerce**. Your customers can:
 
-🎁 **14-day AtlasAR Pro trial** for hotspots, sizes, variations, AI 3D models and more. [Start your free trial →](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=trial_cta)
+* turn and zoom a product in 3D on the product page
+* place it in their room with their phone (Android and iPhone, no app)
+* try on glasses and caps with their webcam (the camera picture stays on their device)
+
+The plugin is free, with no limit on models, products or 3D views. AtlasAR Pro is a separate paid add-on.
+
+[Live demos](https://wpaugmentedreality.com/shop/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=demo_shop) · [Documentation](https://wpaugmentedreality.com/docs/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=docs_wp) · [Start a 14-day Pro trial](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=trial_cta)
 
 = Free features =
 
-* **3D view on every product**: turn, zoom, auto-rotate, your background, light and AR button colour. As many 3D views per page as you like.
-* **AR on phones**: Android (Scene Viewer), iPhone and iPad (AR Quick Look, from a `.usdz` file or made from the GLB) and WebXR. A QR code on desktop opens the product in AR on a phone.
-* **3D Library**: all your models in one place, kept apart from the Media Library: GLB, `.gltf` (single file), iPhone `.usdz` and poster images. Search, filters (used, not used, missing files, large files) and pages.
-* **Health check for every model**: before shoppers see it, AtlasAR tells you what would make a model show white (textures outside the file), the wrong size (made in millimetres), slow on phones or blank, with a one-click fix.
-* **Make files lighter in your browser**: "Optimise" shrinks a heavy GLB (often by 80–90 %) at its real size; nothing is uploaded. OBJ and FBX files are converted to GLB in the browser.
-* **Where it shows**: over the product gallery (photo or 3D first), as a gallery slide, a button with a popup, a product tab, or after the content; per product or for the whole shop.
-* **3D on product cards**: a "View in 3D and AR" button on every product card that has a model, on the shop and category pages, related products and product blocks, styled like your theme's buttons; glasses and caps get "Try it on". Show the product image with a small 3D badge, or the 3D view first (its poster; the model loads only when a shopper clicks). The shortcode `[atlas_ar_button id="123"]` prints the same button in cards your theme or page builder draws itself.
-* **Works with your editor**: the AtlasAR panel in the block editor and the classic editor, an **AtlasAR block** with a live preview, an **Elementor widget**, and the `[atlas_ar]` shortcode for any other page builder.
-* **Virtual try-on for glasses and caps**: a "Try it on" button opens the webcam; the face tracking runs on the shopper's device. The face tracker (about 15 MB) is downloaded to your site once, with one click, and shoppers get it from your own shop.
-* **Try-on from a photo**: no 3D model of the glasses or cap? Choose a straight-on photo in the product's Try-on tab; its plain background is removed and it sits on the face.
-* **WooCommerce**: simple and variable products, configurable positions on the product page, HPOS compatible.
-* **Colours for variations**: when a shopper picks a variation (for example "Red"), the 3D model switches to its own colour or material of the same name (glTF material variants), with no setup. A choice made before the 3D view opens is shown when it loads.
-* **Products in Google's 3D results**: each product's 3D model is added to the product data Google reads (WooCommerce, Rank Math or Yoast), and Google Merchant Center feeds can send the 3D file too.
-* **For developers**: a documented REST API (ready for AI agents), WP-CLI (`wp atlas-ar …`) and hooks.
-* **AtlasAR Cloud (optional, free plan)**: connect in one click to optimise big files at their real size on our servers, with the finished model coming back by itself. The free plan includes 20 optimisations a month: each one makes one of your existing models lighter (it does not create a new model).
-* **3D for the whole catalogue**: AtlasAR › Products › "Make 3D from product photos" turns every flat product without a 3D model (wall art, posters, canvases, rugs, tiles) into one at once, from its photo and its WooCommerce size, and shows it on the product.
-* **Make a 3D model from a photo (flat products)**: wall art, posters, canvas prints, framed pictures, rugs and tiles become a 3D model at their real size from one photo, in the 3D Library or right on the product, made in your browser (with the iPhone file too), free.
-* **Analytics**: see how shoppers use each product's 3D view (3D views, turned or zoomed, seen in AR, try-on), counted on your own site as daily totals, with no cookies and no personal data.
-* **Make with Claude**: with AtlasAR Cloud connected (free plan included), Claude, the AI made by Anthropic, builds a 3D model from one product photo at the real size. Up to 5 models in total for every user, Free or Pro, while the offer's credit lasts.
-* **Free 3D models**: with AtlasAR Cloud connected (free plan included), search a library of ready-made, optimised 3D models and download one into your 3D Library with one click, at no cost.
+**Show your products**
+
+* **3D product viewer**: turn, zoom, auto-rotate, your own background, light and AR button colour.
+* **AR on phones**: Android, iPhone, iPad and WebXR. On a computer, a QR code opens the product on a phone.
+* **Where it shows**: over the product gallery, as a gallery slide, a popup button, a product tab or after the content.
+* **3D on product cards**: a "View in 3D and AR" button on shop and category pages. Shortcode: `[atlas_ar_button id="123"]`.
+* **Variation colours**: when a shopper picks "Red", the model switches to its own material of the same name.
+* **Virtual try-on**: glasses and caps, with the webcam or a sample face. Saved photos carry a small "Powered by AtlasAR" label.
+* **Try-on from a photo**: no 3D model? Use a straight-on photo of the glasses or cap.
+
+**Prepare your models**
+
+* **3D Library**: all your models in one place, with search and filters.
+* **Model check**: warns about missing textures, a wrong size or slow files, with a one-click fix.
+* **Lighter files**: "Optimise" shrinks a heavy GLB in your browser, often by 80–90%. OBJ and FBX are converted to GLB.
+* **Flat products in 3D**: turn a photo of wall art, a poster, canvas, rug or tile into a 3D model at its real size. One product or your whole catalogue.
+
+**Fits your site**
+
+* **WooCommerce**: simple and variable products, HPOS compatible. Posts, pages and custom post types work too.
+* **Editors**: block editor, classic editor, AtlasAR block, Elementor widget and the `[atlas_ar]` shortcode.
+* **Google**: adds the 3D model to the product data Google reads (WooCommerce, Rank Math or Yoast).
+* **Analytics**: 3D views, turns and zooms, AR and try-on use, counted on your own site without cookies.
+* **Developers**: REST API, WP-CLI and hooks.
+
+= AtlasAR Cloud: free models and lighter files =
+
+AtlasAR Cloud is our optional online service. Connect it with your email in **AtlasAR › Integrations**; no card needed. Your 3D views work without it.
+
+The free plan gives you:
+
+* **Free 3D models**: search our library of ready-made models and download them into your 3D Library, at no cost. Some models ask for a short credit, which is shown.
+* **Model compression**: 20 optimisations a month. Each one makes one of your existing GLB files (up to 50 MB) lighter; it does not create a new model. A failed one is not counted.
+* **Real size**: enter the product's height and the model is made exactly that size for AR.
+* **Automatic return**: the finished file comes back to your site by itself, and your original is kept.
+* **Make with Claude**: Claude, the AI by Anthropic, builds a 3D model from one product photo. Up to 5 models in total per user, while the offer's credit lasts.
+
+The free plan holds up to 10 optimised models on the Cloud at a time, so you can reach that limit before the 20. AtlasAR Pro removes both limits.
 
 = AtlasAR Pro adds =
 
-* **Hotspots**: click on the model to pin labelled points (materials, features, care).
-* **Sizes**: the product's width, height and depth shown on the 3D view and in AR.
-* **More models** on one product, and **variations with any names**: link each WooCommerce variation to a colour of the model with a different name, or to a model file of its own.
-* **Try-on fit**: adjust how glasses or a cap sit on the face, and a more realistic 3D try-on.
-* **Product cards, per product**: show or hide the card button, give it its own text, and choose the image or the 3D view for each product.
-* **Make 3D models with AI** from a product photo or a description, with AtlasAR Cloud, Meshy AI, Tripo3D, Claude, ChatGPT or Gemini, in the product editor or straight in the 3D Library.
-* **Optimise in bulk** on AtlasAR Cloud, and **AtlasAR Cloud Premium** with your licence (no monthly limit, photo to 3D).
+These features are not in the free plugin:
 
-[Pro pricing →](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=pricing_link) · [Live demos →](https://wpaugmentedreality.com/shop/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=demo_shop) · [Video tutorials →](https://www.youtube.com/playlist?list=PLGdmFn36qCRKp58yEtIh747lhw3EM6m8K)
+* **Hotspots**: labelled points on the model.
+* **Sizes**: width, height and depth on the 3D view and in AR.
+* **More models per product**, and variations with any name or a model of their own.
+* **Try-on fit**: adjust how glasses or caps sit, plus a 3D try-on that follows the head.
+* **Sharper try-on photos**, without the label.
+* **Card settings per product**: button, text, image or 3D view.
+* **AI 3D models** from a photo or a description, with your own Meshy AI, Tripo3D, Claude, ChatGPT or Gemini key. The provider charges you.
+* **Bulk optimise** and **AtlasAR Cloud Premium**: no monthly limit and no limit on hosted models.
+
+From $49.99 a year, with a 14-day trial (no card) and 14-day money back. [AtlasAR Pro pricing](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=pricing_link) · [Video tutorials](https://www.youtube.com/playlist?list=PLGdmFn36qCRKp58yEtIh747lhw3EM6m8K)
 
 
 == How it works ==
 
-1. **Install and activate** the plugin. A short setup asks where the 3D view should appear and how it should look (you can change everything later in **AtlasAR**).
-2. **Add a model**: open a product (or post), find the **AtlasAR** panel and choose or upload a `.glb` file. Add a `.usdz` for iPhone and a poster image if you have them. Big file? Click **Optimise** in the 3D Library.
-3. **Done**: the 3D view and the AR button appear where you chose. Anywhere else, use the AtlasAR block, the Elementor widget or `[atlas_ar]`.
+1. **Install and activate.** A short setup asks where the 3D view should appear.
+2. **Add a model.** Open a product or post, find the **AtlasAR** panel and upload a `.glb` file. Add a `.usdz` for iPhone if you have one.
+3. **Publish.** The 3D view and the AR button appear on the page.
 
-For glasses and caps, turn on **Try-on** in AtlasAR › Try-on and choose the product type in the product's AtlasAR panel.
+For try-on, turn it on in **AtlasAR › Try-on**, then choose Glasses or Cap on the product.
 
 
-== Shop examples ==
+== What shops use it for ==
 
-* 🪑 **Furniture**: customers see the sofa or chair in their room, at its real size. [Office chair demo](https://wpaugmentedreality.com/product/office-chair-view-in-augmented-reality-3d/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=demo_office_chair)
-* 🖼️ **Home decor and wall art**: preview a frame or a rug before buying.
-* 🕶️ **Eyewear and caps**: try them on with the webcam, right on the product page.
+* **Furniture**: see a chair or sofa in the room. [Office chair demo](https://wpaugmentedreality.com/product/office-chair-view-in-augmented-reality-3d/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=demo_office_chair)
+* **Home decor and wall art**: preview a frame or a rug before buying.
+* **Eyewear and caps**: try them on from the product page.
+* **Product catalogues**: a 3D product viewer on any post or page, without a shop.
+
+
+== AtlasAR for WordPress and other websites ==
+
+AtlasAR is a SaaS product, and this plugin is its WordPress version.
+
+* **WordPress**: use this plugin. Guides and AtlasAR Pro are at [wpaugmentedreality.com](https://wpaugmentedreality.com/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=platform_wp).
+* **Any other platform**: use one script tag or the REST API of [AtlasAR Cloud](https://cloud.wpaugmentedreality.com/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=cloud_home). See its [documentation](https://cloud.wpaugmentedreality.com/docs/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=cloud_docs), [API reference](https://cloud.wpaugmentedreality.com/api/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=cloud_api) and [free 3D models](https://cloud.wpaugmentedreality.com/models/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=cloud_models).
 
 
 == Technical details ==
 
-* **3D files**: `.glb`, single-file `.gltf`; iPhone AR `.usdz`; posters `.jpg`, `.png`, `.webp`. OBJ / FBX are converted to GLB in the browser.
-* **Phones**: Android with ARCore, iPhone / iPad with ARKit (iOS 12+). Desktop shows the 3D view and a QR code.
-* **WordPress** 5.6+, **PHP** 7.4+, **WooCommerce** optional (tested with current versions).
-* **Performance**: the viewer loads only on pages that show a 3D view, and the model only when it scrolls into view. The try-on loads only after the shopper clicks "Try it on".
-* **Privacy**: no visitor data is sent anywhere; the try-on camera picture stays on the device. See *External services* below.
+* **Files**: `.glb`, single-file `.gltf`, `.usdz` for iPhone, and `.jpg`, `.png` or `.webp` posters.
+* **Phones**: Android with ARCore, iPhone and iPad with ARKit (iOS 12+).
+* **Requirements**: WordPress 5.7+ and PHP 7.4+. WooCommerce is optional.
+* **Speed**: the viewer loads only on pages with a 3D view, and the try-on only after a click.
+* **Privacy**: the try-on camera picture stays on the shopper's device.
 
 
 == Our other plugins ==
 
-🔥 [Text To Speech TTS Accessibility](https://wordpress.org/plugins/text-to-audio/): a listen button that reads your posts aloud.
-🔥 [Smart Local AI](https://wordpress.org/plugins/smart-local-ai/)
-🔥 [Atlas AI Connector](https://wordpress.org/plugins/ai-workflow-automation-ai-agent-hub/)
+* **AtlasVoice**: [Text To Speech TTS Accessibility](https://wordpress.org/plugins/text-to-audio/)
+* **Smart Local AI**: [Smart Local AI – Related Posts, AI Alt Text & Personalized Recommendations](https://wordpress.org/plugins/smart-local-ai/)
+* **AtlasMCP**: [MCP Server for WordPress – Connect Claude, ChatGPT & Gemini | AtlasMCP](https://wordpress.org/plugins/ai-workflow-automation-ai-agent-hub/)
 
 
 == External services ==
 
-The services below are contacted only when their feature is used. Nothing is sent when a page with a 3D view loads: models, the viewer and its decoders are served from your own site.
+Each service is contacted only when its feature is used. Opening a page with a 3D view contacts none of them.
 
-= MediaPipe face tracking (jsDelivr and Google) =
-
-Used by the webcam try-on (glasses, caps). When an administrator clicks "Download the face tracker" in AtlasAR > Try-on, your server downloads the MediaPipe runtime from `cdn.jsdelivr.net` and the face model from `storage.googleapis.com`. These are plain downloads of static files: no site, user or visitor data is sent, and the camera picture never leaves the visitor's device. Visitors then get the files from your own site. Only on a shop that already used try-on before version 3.2.0, and only until that download is done, the visitor's browser gets them from the same two addresses, after the visitor clicks "Try it on" and allows the camera.
-jsDelivr - Terms: https://www.jsdelivr.com/terms Privacy: https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net
-Google - Terms: https://policies.google.com/terms Privacy: https://policies.google.com/privacy
-
-= AtlasAR Cloud (optional, by AtlasAiDev, cloud.wpaugmentedreality.com) =
-
-Off unless the site owner connects it. The service is at `https://cloud.wpaugmentedreality.com` (a site can point it elsewhere, or turn it off, with the ATLAS_AR_CLOUD_URL constant in wp-config.php). When an administrator connects the site, the site address and the email they enter are sent to create the project; AtlasAR Cloud sends a welcome email to that address, and tips and offers only if the separate, unticked "email me tips" box was ticked. While connected, AtlasAR Cloud calls this site's REST address when a model is ready (signed with a secret only this site has). When an administrator then sends a model to be optimised, that model file and its title are sent, and the optimised files are downloaded back to the site. In 3D Library › Free 3D models, the search words and category are sent to search AtlasAR Cloud's free model library, and a model is downloaded to the site only when someone clicks Download. In 3D Library › Make with Claude, the chosen product photo, the model's name and its height are sent to AtlasAR Cloud only when someone ticks the box to agree and clicks "Make the 3D model"; AtlasAR Cloud passes the photo to Anthropic, whose AI Claude builds the model and which may keep the photo for up to 30 days, and the finished model is downloaded back to the site. No visitor data is sent.
-Anthropic (used by AtlasAR Cloud for Make with Claude) - Terms: https://www.anthropic.com/legal/commercial-terms Privacy: https://www.anthropic.com/legal/privacy
-AtlasAR Cloud - Terms: https://cloud.wpaugmentedreality.com/terms/ Privacy: https://cloud.wpaugmentedreality.com/privacy/
-
-= AtlasAiDev usage data (track.atlasaidev.com, icanhazip.com) =
-
-Opt-in, off by default, and can be turned off at any time (AtlasAR > Settings > "Share usage data with AtlasAiDev"). When it is on, the site sends, once a week: plugin, WordPress and PHP versions, site address, name and language, the number of active and inactive plugins, the administrator's name and email, and the site's public IP address (looked up through icanhazip.com). AtlasAiDev uses it to decide what to improve. No visitor or product data is sent.
-AtlasAiDev - Terms: https://atlasaidev.com/terms-and-conditions/ Privacy: https://atlasaidev.com/privacy-policy/
-icanhazip.com (Cloudflare) - Privacy: https://www.cloudflare.com/privacypolicy/
-
-= Ratings of our other plugins (api.wordpress.org) =
-
-Only when an administrator opens the "Other AtlasAiDev plugins" screen: the ratings and install counts of our plugins are read from `api.wordpress.org` and cached for a day. No site or user data is sent.
-WordPress.org - Privacy: https://wordpress.org/about/privacy/
-
-= AtlasAiDev notices (raw.githubusercontent.com) =
-
-For administrators only, in the WordPress admin: short AtlasAR notices (for example a beta invitation) are read from `raw.githubusercontent.com/atlasaidev/plugins/main/ar-vr-3d-model-try-on-promotions.json`, cached for 12 hours. Each notice can be dismissed. No site or user data is sent beyond standard HTTP headers.
-GitHub - Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
-
-= A model address you enter =
-
-When an administrator adds a model to the 3D Library from a web address, the site downloads that one file from the address the administrator typed. No other data is sent.
+* **AtlasAR Cloud** (cloud.wpaugmentedreality.com, by AtlasAiDev). Off until an administrator connects it. Connecting sends the site address and the email entered. After that: a model file, its title and height when you optimise it; the search words when you search the free models; the photo, name and height when you agree and click "Make the 3D model" in Make with Claude. AtlasAR Cloud passes that photo to Anthropic, which may keep it for up to 30 days. AtlasAR Cloud calls your site when a model is ready. AtlasAR Cloud: [Terms](https://cloud.wpaugmentedreality.com/terms/), [Privacy](https://cloud.wpaugmentedreality.com/privacy/). Anthropic: [Terms](https://www.anthropic.com/legal/commercial-terms), [Privacy](https://www.anthropic.com/legal/privacy).
+* **Google Scene Viewer** (arvr.google.com). When a shopper taps the AR button on Android, the model address, the product title and the page address are passed to Google's AR app. [Terms](https://policies.google.com/terms), [Privacy](https://policies.google.com/privacy).
+* **Face tracker** (cdn.jsdelivr.net and storage.googleapis.com). Your server downloads these files once, when an administrator clicks "Download the face tracker"; no data is sent. On shops that used try-on before 3.2.0, the shopper's browser gets them from there after "Try it on", until that download is done. jsDelivr: [Terms](https://www.jsdelivr.com/terms), [Privacy](https://www.jsdelivr.com/terms/privacy-policy). Google: [Terms](https://policies.google.com/terms), [Privacy](https://policies.google.com/privacy).
+* **Usage data** (track.atlasaidev.com). Opt-in, off by default, sent weekly to AtlasAiDev: site name, address and language, the administrator's name and email addresses, server, PHP and WordPress details, the theme, the list of plugins, and the site's IP address, looked up at icanhazip.com. AtlasAiDev: [Terms](https://atlasaidev.com/terms-and-conditions/), [Privacy](https://atlasaidev.com/privacy-policy/). icanhazip.com (Cloudflare): [Terms](https://www.cloudflare.com/website-terms/), [Privacy](https://www.cloudflare.com/privacypolicy/).
+* **Deactivation form** (track.atlasaidev.com). When you deactivate the plugin and answer the question "why", also with "I rather wouldn't say", your answer, the site name and address, your name, your email and the site's admin email, and server and WordPress details are sent to AtlasAiDev. The support form in the same window emails what you write to AtlasAiDev. [Terms](https://atlasaidev.com/terms-and-conditions/), [Privacy](https://atlasaidev.com/privacy-policy/).
+* **Plugin ratings** (api.wordpress.org). Read when an administrator opens the screen with our other plugins; no site or user data is added. [Privacy](https://wordpress.org/about/privacy/).
+* **Notices** (raw.githubusercontent.com). Short AtlasAR notices for administrators are read from a public file, at most every 12 hours; no site or user data is added. [Terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), [Privacy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+* **A web address you enter**. When you add a model from a web address, your site downloads that file from there.
 
 
 == Source code ==
 
-The complete, unminified source (GPLv3) is on GitHub: https://github.com/azizulhasan/ar-vr-3d-model-try-on. The git tag matching each wp.org version is the exact source used for that release ZIP. Rebuild from a clean clone with `composer install && npm install && npm run production`.
+The full, unminified source (GPLv3) is on [GitHub](https://github.com/azizulhasan/ar-vr-3d-model-try-on), with a tag for each version. Build: `composer install && npm install && npm run production`.
 
 
 == Installation ==
 
-1. In WordPress, go to **Plugins › Add New**, search for "3D Viewer AtlasAR", click **Install Now** and **Activate** (or upload the `ar-vr-3d-model-try-on` folder to `/wp-content/plugins/`).
-2. The short setup opens: choose where the 3D view appears and how it looks. Everything can be changed later in **AtlasAR**.
-3. Open a product (or a post or page), find the **AtlasAR** panel and choose or upload a `.glb` model. The 3D view and the AR button appear on the page.
-4. Products are on by default; turn other post types on in **AtlasAR › Settings**.
-5. **AtlasAR Pro**: install and activate it next to this plugin; its tabs appear in the same AtlasAR panel.
+1. In WordPress, go to **Plugins › Add New**, search for "AtlasAR", click **Install Now** and **Activate**.
+2. Follow the short setup: choose where the 3D view appears and how it looks. You can change everything later.
+3. Open a product, post or page, find the **AtlasAR** panel and upload a `.glb` model.
+4. Products are on by default. Turn on other post types in **AtlasAR › Settings**.
+5. **AtlasAR Pro**: install and activate it next to this plugin.
 
 == Frequently Asked Questions ==
 
-= Is it compatible with WooCommerce? =
-Yes. Simple and variable products, several positions on the product page (gallery, slide, button, tab) and HPOS. It also works on posts, pages and custom post types, so you do not need a shop.
+= How do I add a 3D model to a WooCommerce product? =
+Open the product, find the **AtlasAR** panel and choose or upload a `.glb` file. The 3D view appears on the product page.
 
-= Does it work with my editor or page builder? =
-Yes: the AtlasAR panel works in the block editor and the classic editor; there is an **AtlasAR block** with a live preview and an **Elementor widget**; with any other builder (Divi, Beaver Builder, Bricks…), add the `[atlas_ar]` shortcode.
+= Can customers see products in AR without an app? =
+Yes. AR opens from the browser on Android, iPhone and iPad. On a computer, a QR code opens the product on a phone.
 
-= Do my customers need an app for AR? =
-No. AR opens from the browser: Scene Viewer on Android, AR Quick Look on iPhone and iPad. On a desktop, a QR code opens the product on a phone.
+= Is AtlasAR free? =
+Yes. The plugin is free, with no limit on models, products or 3D views. AtlasAR Pro is a paid add-on, and the optional AtlasAR Cloud has a free plan with limits.
 
-= Which 3D files can I use? =
-`.glb` and single-file `.gltf` for the 3D view, `.usdz` for iPhone AR (optional: iPhones can also use the GLB), and a poster image. OBJ and FBX files are converted to GLB in your browser. Other formats (STL, DAE, 3DS, BLEND, STEP…) must be converted to GLB first, for example with the free Blender (File › Export › glTF 2.0). For the best iPhone quality, upload a `.usdz` with the same name as the GLB (Apple's Reality Converter on a Mac, or Blender's USD export).
+= Is AtlasAR a SaaS product? =
+Yes. AtlasAR Cloud is the online service for any website, and this plugin is the WordPress version. The plugin works without the Cloud.
+
+= Can I use AtlasAR without WordPress, for example on Shopify or a custom website? =
+Yes, with the script tag or the REST API of AtlasAR Cloud: see its [documentation](https://cloud.wpaugmentedreality.com/docs/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_platforms). There is no Shopify app.
+
+= Where can I buy AtlasAR Pro? =
+On the [AtlasAR pricing page](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_buy). Pro is an add-on for this WordPress plugin, and it makes your site Premium on AtlasAR Cloud too.
+
+= How do I get the 14-day Pro trial? =
+Click "Start free trial" on the [pricing page](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_trial). No card needed.
+
+= What happens when my Pro licence expires? =
+The Pro features stop. Your models, settings and everything in the free plugin stay.
+
+= Where is the documentation? =
+For the WordPress plugin and Pro: [wpaugmentedreality.com/docs](https://wpaugmentedreality.com/docs/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_docs). For other platforms and the API: [cloud.wpaugmentedreality.com/docs](https://cloud.wpaugmentedreality.com/docs/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_docs_cloud).
+
+= Do I need AtlasAR Cloud? =
+No. It adds ready-made free models and compression on our servers. Your 3D views, AR and try-on work without it.
+
+= What are the limits of the free AtlasAR Cloud plan? =
+20 optimisations a month, GLB files up to 50 MB, and 10 optimised models held on the Cloud at a time. Free library models do not count. Models already on your site keep working when a limit is reached.
+
+= Can AtlasAR make a 3D model from a photo? =
+Yes for flat products (wall art, posters, rugs, tiles), free and in your browser. For other products, Make with Claude gives up to 5 models per user while the offer's credit lasts, and AtlasAR Pro works with your own AI key.
+
+= Which 3D file formats work? =
+GLB and single-file glTF, plus USDZ for iPhone AR (optional). OBJ and FBX are converted to GLB in your browser. Convert STL, STEP or BLEND files to GLB first, for example with the free Blender.
 
 = Can I use a 3D scan from my phone? =
-Yes. Scan the product with Polycam, Scaniverse, Luma AI or Object Capture on an iPhone, export a GLB file and upload it to the 3D Library (AtlasAR › 3D Library › "From a phone scan" has the steps). Scans are heavy; they are made lighter on the way in, at their real size, with their textures kept. A scan saved only as `.usdz` needs a GLB too: export one with Reality Composer or Blender.
+Yes. Export a GLB from a scan app such as Polycam or Scaniverse and upload it. The steps are in **AtlasAR › 3D Library › From a phone scan**.
 
-= My model file is big. What can I do? =
-Open **AtlasAR › 3D Library**, choose the model and click **Optimise**: it is made lighter in your browser, at its real size if you enter its height, and the original is kept. Very big files can be optimised on AtlasAR Cloud (free plan); AtlasAR Pro optimises many at once.
+= My 3D model is too big. What can I do? =
+Choose it in **AtlasAR › 3D Library** and click **Optimise**. The original is kept.
 
-= Is there a limit on models or products? =
-No. As many models, products and 3D views per page as you like.
-
-= How do I turn on the virtual try-on? =
-In **AtlasAR › Try-on**, turn it on; then in the product's AtlasAR panel choose **Glasses** or **Cap**. A "Try it on" button appears on the product page.
+= How do I add virtual try-on for glasses? =
+Turn it on in **AtlasAR › Try-on** and download the face tracker there once. Then choose Glasses or Cap on the product.
 
 = Is the shopper's camera picture sent anywhere? =
 No. The face tracking runs in the shopper's browser; no video, picture or face data leaves the device.
 
-= Are my models locked in to AtlasAR? =
-No. Every model is a file in your own uploads folder (`wp-content/uploads/atlasar/`), the 3D views work without AtlasAR Cloud, and nothing is hosted elsewhere unless you choose the Cloud. If you delete the plugin, your models and settings stay unless you turned on "Delete all AtlasAR settings, 3D Library models and product data when the plugin is deleted" (off by default).
+= Does it work with my page builder? =
+Yes. There is an AtlasAR block and an Elementor widget. In Divi, Bricks, Beaver Builder and others, use the `[atlas_ar]` shortcode.
 
-= What do I write in my privacy policy? =
-AtlasAR adds ready-made text to Settings › Privacy › Policy Guide: no cookies, no personal data, the try-on camera picture stays on the visitor's device, and which public servers the try-on's tracking files come from (unless you serve them from your own site).
-
-= Can my products show in 3D on Google? =
-AtlasAR adds each product's 3D model to the product data Google reads on the product page (WooCommerce's own, Rank Math or Yoast). For Google Shopping, map the custom field `atlas_ar_virtual_model_link` to Merchant Center's `virtual_model_link` in your product feed plugin: it gives the model's GLB file (15 MB or less; use Optimise). Google decides when to show a 3D result. To turn this off: `add_filter( 'atlas_ar_structured_data', '__return_false' );`.
-
-= Can shoppers open the 3D view from the shop page, before they open a product? =
-
-Yes. In AtlasAR › Placement › Product cards, turn on the "View in 3D and AR" button: it appears on every product card that has a 3D model, on the shop and category pages, related products and the Product Collection block, in your theme's button style. Glasses and caps get the "Try it on" button. You can also show a small 3D badge on the product image, or show the 3D view itself first. Nothing is downloaded before a shopper clicks, so the pages stay fast. New installs start with the button on; a shop that updates keeps everything as it is until you turn it on (a one-time notice points you to the setting).
+= Can shoppers open the 3D view from the shop page? =
+Yes. Turn on the "View in 3D and AR" button in **AtlasAR › Placement › Product cards**. No 3D model is downloaded before a shopper clicks.
 
 = Will 3D views slow my site down? =
-The viewer loads only on pages that show a 3D view, the model only when it comes into view, and the try-on only after a click. Lighter files load faster: use Optimise.
+The viewer loads only on pages with a 3D view, the model only when it comes into view, and the try-on only after a click.
 
-= What is AtlasAR Cloud? Do I need it? =
-An optional service by AtlasAiDev, with a free plan of 20 optimisations a month: it makes your existing models lighter at their real size and hosts them. Every user can also make up to 5 new 3D models in total from product photos with Claude, while the offer's credit lasts; photo to 3D without that limit is part of AtlasAR Pro. Connect it in **AtlasAR › Integrations** with your email; nothing is sent until you click a Cloud button. Everything else works without it.
+= Can my products show in 3D on Google? =
+AtlasAR adds the 3D model to your product data; Google decides when to show it. For Merchant Center, map the custom field `atlas_ar_virtual_model_link` to `virtual_model_link` in your feed plugin (GLB up to 15 MB).
 
-= What does AtlasAR Pro add? =
-Hotspots, sizes on the 3D view, more models and WooCommerce variations, the try-on fit, 3D models made with AI from a photo or a description (AtlasAR Cloud, Meshy AI, Tripo3D, Claude, ChatGPT or Gemini), bulk optimisation and AtlasAR Cloud Premium. [See Pro →](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_pro)
+= Are my models locked in to AtlasAR? =
+No. Every model is a file in your own uploads folder, and stays there if you delete the plugin, unless you turned on "Delete all AtlasAR settings".
 
-= How do I get the 14-day Pro trial? =
-Visit [Pricing](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_trial) and click "Start free trial".
-
-= What happens when my Pro licence expires? =
-The Pro features stop; your site keeps everything the free plugin does, and your models and settings stay.
+= What do I write in my privacy policy? =
+Ready-made text is in **Settings › Privacy › Policy Guide**.
 
 = Can I manage it with WP-CLI or an AI agent? =
-Yes: `wp atlas-ar settings | library | product | cloud | tryon-files | check`, and a REST API (`ar_try_on/v1`) where every route and field is described, so tools like AtlasMCP can use it.
+Yes, with `wp atlas-ar` and a REST API (`ar_try_on/v1`) that describes its routes, so tools like AtlasMCP can use it.
 
 = Where do I report security bugs found in this plugin? =
-Please report security bugs found in the source code of the 3D Viewer – 3D Model Viewer – Augmented Reality – Virtual Try On plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/106665f5-7eed-423e-817a-9f00897ab72b). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+Please report them through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/106665f5-7eed-423e-817a-9f00897ab72b). Patchstack helps with verification and CVE assignment, and tells us.
 
 == Screenshots ==
 
-1. Settings For Wordpress
-2. Settings For WooCommerce
-3. Upload 3D Model By Metabox
-4. Demo Product In Frontend
-5. Plugin Features
-6. Pro Features - Dimensions Display
-7. Pro Features - Hotspots
-8. Pro Features - Compression Settings
+1. Turn and zoom products on the product page
+2. Place a product in your room with AR, no app
+3. Try on glasses and caps with the webcam
+4. Add a 3D model to any product
+5. See each product's 3D, AR and try-on status
+6. Check your models in the 3D Library
+7. Turn a poster or rug photo into 3D
+8. Choose where the 3D view appears
+9. Count 3D views, AR and try-on use, without cookies
+10. AtlasAR Cloud: free models and compression
 
 == Changelog ==
 
