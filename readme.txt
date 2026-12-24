@@ -235,7 +235,8 @@ Please report them through the [Patchstack Vulnerability Disclosure Program](htt
 7. Turn a poster or rug photo into 3D
 8. Choose where the 3D view appears
 9. Count 3D views, AR and try-on use, without cookies
-10. AtlasAR Cloud: free models and compression
+10. AtlasAR Cloud: download free 3D models
+11. AtlasAR Cloud: make a heavy 3D model lighter
 
 == Changelog ==
 
