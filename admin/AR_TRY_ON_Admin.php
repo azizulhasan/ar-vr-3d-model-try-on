@@ -410,7 +410,7 @@ class AR_TRY_ON_Admin {
                     'Native iOS & Android AR — no app required',
                     'AtlasTryOn — virtual try-on for glasses & caps (webcam, no app)',
                     'WooCommerce integration with per-variation 3D models',
-                    'AI 3D model generation with Tripo3D or Meshy AI',
+                    'AI 3D model generation with your own key: Meshy AI, Tripo3D, Claude, ChatGPT or Gemini (Pro)',
                     'Fast pages — the 3D viewer loads only when a shopper opens a model',
                     'QR code for desktop-to-mobile AR handoff',
                     'Gutenberg block, Elementor & all page builders',

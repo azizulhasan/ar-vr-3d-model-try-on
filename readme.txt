@@ -45,7 +45,7 @@ A **3D model viewer for WordPress and WooCommerce** with augmented reality and a
 * **More models** on one product, and **variations with any names**: link each WooCommerce variation to a colour of the model with a different name, or to a model file of its own.
 * **Try-on fit**: adjust how glasses or a cap sit on the face, and a more realistic 3D try-on.
 * **Product cards, per product**: show or hide the card button, give it its own text, and choose the image or the 3D view for each product.
-* **Make 3D models with AI** from a product photo or a description, with AtlasAR Cloud, Meshy AI or Tripo3D, in the product editor or straight in the 3D Library.
+* **Make 3D models with AI** from a product photo or a description, with AtlasAR Cloud, Meshy AI, Tripo3D, Claude, ChatGPT or Gemini, in the product editor or straight in the 3D Library.
 * **Optimise in bulk** on AtlasAR Cloud, and **AtlasAR Cloud Premium** with your licence (no monthly limit, photo to 3D).
 
 [Pro pricing →](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=pricing_link) · [Live demos →](https://wpaugmentedreality.com/shop/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=demo_shop) · [Video tutorials →](https://www.youtube.com/playlist?list=PLGdmFn36qCRKp58yEtIh747lhw3EM6m8K)
@@ -181,7 +181,7 @@ The viewer loads only on pages that show a 3D view, the model only when it comes
 An optional service by AtlasAiDev, with a free plan of 20 optimisations a month: it makes your existing models lighter at their real size and hosts them. Making new 3D models with AI (photo to 3D) is part of AtlasAR Pro, not of the free plan. Connect it in **AtlasAR › Integrations** with your email; nothing is sent until you click a Cloud button. Everything else works without it.
 
 = What does AtlasAR Pro add? =
-Hotspots, sizes on the 3D view, more models and WooCommerce variations, the try-on fit, 3D models made with AI from a photo or a description (AtlasAR Cloud, Meshy AI, Tripo3D), bulk optimisation and AtlasAR Cloud Premium. [See Pro →](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_pro)
+Hotspots, sizes on the 3D view, more models and WooCommerce variations, the try-on fit, 3D models made with AI from a photo or a description (AtlasAR Cloud, Meshy AI, Tripo3D, Claude, ChatGPT or Gemini), bulk optimisation and AtlasAR Cloud Premium. [See Pro →](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_pro)
 
 = How do I get the 14-day Pro trial? =
 Visit [Pricing](https://wpaugmentedreality.com/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=atlasar_3&utm_content=faq_trial) and click "Start free trial".

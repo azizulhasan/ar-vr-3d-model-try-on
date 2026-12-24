@@ -981,7 +981,7 @@
 		return el('div', { className: 'atlas-ar-pro-note' },
 			el('p', null, el('span', { className: 'atlas-ar-badge atlas-ar-badge--pro' }, 'Pro'), ' ', __('More in the 3D Library with AtlasAR Pro:', 'ar-vr-3d-model-try-on')),
 			el('ul', null,
-				el('li', null, __('Make with AI: a 3D model from a product photo or a description (AtlasAR Cloud, Meshy AI, Tripo3D), straight into this library.', 'ar-vr-3d-model-try-on')),
+				el('li', null, __('Make with AI: a 3D model from a product photo or a description (AtlasAR Cloud, Meshy AI, Tripo3D, Claude, ChatGPT or Gemini), straight into this library.', 'ar-vr-3d-model-try-on')),
 				el('li', null, __('Optimise in bulk: every large file made lighter at once, in the background.', 'ar-vr-3d-model-try-on')),
 				el('li', null, __('AtlasAR Cloud Premium: no monthly limit on optimisations.', 'ar-vr-3d-model-try-on'))),
 			el('a', { href: config.proUrl, target: '_blank', rel: 'noopener noreferrer' }, __('See AtlasAR Pro', 'ar-vr-3d-model-try-on'), el('span', { className: 'screen-reader-text' }, __('(opens in a new tab)', 'ar-vr-3d-model-try-on'))));
