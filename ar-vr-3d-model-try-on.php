@@ -188,6 +188,7 @@ function atlas_ar_run() {
 	// AR-116: the 3D Library and the shop front end on the viewer SDK (try-on included; the old
 	// try-on runtime and its routes are no longer loaded).
 	\AR_TRY_ON\AR_TRY_ON_Library::register();
+	\AR_TRY_ON\AR_TRY_ON_Tracker_Files::init(); // AR-196: once, whether this shop already uses try-on
 	\AR_TRY_ON\AR_TRY_ON_Migration::init(); // AR-160: once, 2.x data into the 3D Library
 	\AR_TRY_ON\AR_TRY_ON_Stats::init(); // AR-161: shopper analytics, kept on this site
 	\AR_TRY_ON\AR_TRY_ON_Frontend::init();

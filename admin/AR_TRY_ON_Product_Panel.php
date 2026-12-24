@@ -77,11 +77,14 @@ class AR_TRY_ON_Product_Panel {
 				'look'          => AR_TRY_ON_Settings::get( 'look' ),
 				'qr'            => (bool) AR_TRY_ON_Settings::get( 'placement.qr' ),
 				'tryonEnabled'  => (bool) $tryon['enabled'],
+				// AR-196: without its face tracker the shop shows no try-on button; the panel says so.
+				'trackerReady'  => '' !== \AR_TRY_ON\AR_TRY_ON_Tracker_Files::source(),
+				'tryonUrl'      => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=ar-vr-3d-model-try-on#tryon' ) : '',
 				'tryon'         => array(
 					'tryonLabel'    => $tryon['label'],
 					'tryonConsent'  => $tryon['consent'],
 					'tryonSnapshot' => (bool) $tryon['snapshot'],
-					'tryonModels'   => AR_TRY_ON_Viewer::tracker_files( $tryon['tracker'] ),
+					'tryonModels'   => AR_TRY_ON_Viewer::tracker_files(),
 				),
 				'libraryUrl'    => admin_url( 'admin.php?page=' . AR_TRY_ON_Library_Page::SLUG ),
 				// AR-167: "Make a 3D model from a photo" starts with the featured image (large size: enough

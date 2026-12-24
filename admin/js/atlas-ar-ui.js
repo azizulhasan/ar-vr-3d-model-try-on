@@ -386,7 +386,8 @@
 	 *        the wizard); always (true: ignore showIf) and showLabels (true: every label visible),
  *        both for the wizard's short form. AR-182: intros { sectionId: element } under a section's
  *        heading, after { fieldId: element } inside a field's wrapper, under its control (a
- *        screen's own parts: a Pro note, the try-on files row); a definition's note( settings )
+ *        screen's own parts: a Pro note, the try-on's face tracker); AR-196: badges { sectionId: element }
+	 *        beside a section's heading; a definition's note( settings )
  *        is one more line under the control.
 	 */
 	function Fields(props) {
@@ -395,12 +396,12 @@
 		var list = props.ids ? props.ids.map(map.field).filter(Boolean) : map.fieldsAt(props.where || {});
 		var shown = list.filter(function (def) { return props.always || !def.showIf || def.showIf(props.settings); });
 		var sections = props.ids ? [{ id: '', label: '' }] : map.sectionsOf(props.where || {});
-		var intros = props.intros || {}, after = props.after || {};
+		var intros = props.intros || {}, after = props.after || {}, badges = props.badges || {}; // AR-196: badges { sectionId: element } beside a heading
 		return el(Fragment, null, sections.map(function (sec) {
 			var mine = props.ids ? shown : shown.filter(function (d) { return (d.section || '') === sec.id; });
 			if (!mine.length && !intros[sec.id]) return null;
 			return el(Fragment, { key: sec.id || '_' },
-				sec.label ? el('h3', null, sec.label) : null,
+				sec.label ? el('h3', null, sec.label, badges[sec.id] ? ' ' : null, badges[sec.id] || null) : null,
 				intros[sec.id] || null,
 				mine.map(function (def) {
 					var note = resolve(def.note, props.settings);

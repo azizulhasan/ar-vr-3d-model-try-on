@@ -165,7 +165,7 @@ class AR_TRY_ON_Viewer {
 	/**
 	 * The SDK's try-on options for a product: the model (or the try-on picture), the site's try-on
 	 * settings and, through the filter, Pro's fit. Null when the product has no try-on, try-on is
-	 * off, or there is nothing to try on. (AR-176: the card button uses the same options.)
+	 * off or has no face tracker yet, or there is nothing to try on. (AR-176: the card button uses the same options.)
 	 *
 	 * @param int $post_id
 	 * @return array|null
@@ -173,7 +173,7 @@ class AR_TRY_ON_Viewer {
 	public static function tryon_options( $post_id ) {
 		$product = AR_TRY_ON_Product::get( $post_id );
 		$tryon   = AR_TRY_ON_Settings::get( 'tryon' );
-		if ( ! $tryon['enabled'] || '' === $product['tryon'] ) {
+		if ( '' === $product['tryon'] || ! self::tryon_ready() ) {
 			return null;
 		}
 		$model = $product['model_id'] ? AR_TRY_ON_Library::get( $product['model_id'] ) : null;
@@ -192,7 +192,7 @@ class AR_TRY_ON_Viewer {
 			'tryonConsent'      => $tryon['consent'],
 			'tryonSnapshot'     => (bool) $tryon['snapshot'],
 			'tryonSnapshotName' => sanitize_title( get_the_title( $post_id ) ),
-			'tryonModels'       => self::tracker_files( $tryon['tracker'] ),
+			'tryonModels'       => self::tracker_files(),
 			'tryonAccent'       => AR_TRY_ON_Settings::get( 'look.ar_color' ),
 		);
 
@@ -200,24 +200,30 @@ class AR_TRY_ON_Viewer {
 		return (array) apply_filters( 'atlas_ar_tryon_options', $opts, (int) $post_id );
 	}
 
+	/** @return bool try-on is switched on and has its face tracker (AR-196): only then a try-on button shows */
+	public static function tryon_ready() {
+		return AR_TRY_ON_Settings::get( 'tryon.enabled' ) && '' !== AR_TRY_ON_Tracker_Files::source();
+	}
+
 	/**
-	 * Where the face tracker files come from: the public CDN (default, listed under External
-	 * services) or this site's uploads folder.
+	 * Where a browser gets the face tracker from (AR_TRY_ON_Tracker_Files::source() decides).
 	 *
-	 * @param string $source cdn | self
-	 * @return array { face, wasmBase }
+	 * @return array { face, wasmBase }; empty when there is no tracker yet
 	 */
-	public static function tracker_files( $source ) {
-		// "From this site" only once the files are there; until then the CDN keeps try-on working.
-		if ( 'self' === $source && AR_TRY_ON_Tracker_Files::present() ) {
-			$up   = wp_upload_dir( null, false );
-			$base = trailingslashit( $up['baseurl'] ) . AR_TRY_ON_Library::DIR . '/mediapipe/';
+	public static function tracker_files() {
+		$source = AR_TRY_ON_Tracker_Files::source();
+		if ( 'self' === $source ) {
+			$base = AR_TRY_ON_Tracker_Files::url();
 			return array( 'face' => $base . 'face_landmarker.task', 'wasmBase' => $base . 'wasm' );
 		}
-		return array(
-			'face'     => self::FACE_MODEL_URL,
-			'wasmBase' => 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' . self::MEDIAPIPE . '/wasm',
-		);
+		if ( 'cdn' === $source ) {
+			return array(
+				'face'     => self::FACE_MODEL_URL,
+				// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Only shops that used try-on before AR-196, until they download the files; after the shopper allows the camera (External services in the readme).
+				'wasmBase' => 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' . self::MEDIAPIPE . '/wasm',
+			);
+		}
+		return array();
 	}
 
 	/**

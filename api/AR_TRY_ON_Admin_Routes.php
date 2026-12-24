@@ -13,8 +13,8 @@
  *   POST /cloud/key              use an existing key             { key }
  *   DELETE /cloud                forget the key on this site
  *   GET  /check                  site check for Help
- *   POST /tracker                download the try-on files to this site
- *   DELETE /tracker              remove them (back to the CDN)
+ *   POST /tracker                download the try-on's face tracker to this site (AR-196)
+ *   DELETE /tracker              remove it
  *
  * Settings, Cloud and the try-on files need manage_options; product data needs edit_post.
  *
@@ -52,7 +52,7 @@ class AR_TRY_ON_Admin_Routes {
 					'POST', 'save_config', $admin,
 					__( 'Change AtlasAR settings', 'ar-vr-3d-model-try-on' ),
 					__( 'Saves any part of the settings, e.g. {"settings":{"placement":{"mode":"button"}}}. Unknown fields are ignored; every value is cleaned by its type (enums keep their allowed values, numbers stay in range). Returns all settings.', 'ar-vr-3d-model-try-on' ),
-					array( 'settings' => self::arg( 'object', 'Settings to change, by group: placement { mode: gallery|gallery3d|button|tab|slide, button_position: after_cart|before_cart|after_summary|under_images, product_tab, qr }, look { background, lighting: neutral|bright|custom, environment_url, exposure 0.5–2, shadow 0–2, auto_rotate, zoom, ar_button: default|custom, ar_text, ar_color, load: scroll|click }, cards { button, button_text, button_position: after|before, button_style: outline|fill, media: image|3d, badge }, tryon { enabled, label, consent, snapshot, tracker: cdn|self }, general { post_types, auto_optimise, telemetry, remove_data }.', array( 'required' => true ) ) ),
+					array( 'settings' => self::arg( 'object', 'Settings to change, by group: placement { mode: gallery|gallery3d|button|tab|slide, button_position: after_cart|before_cart|after_summary|under_images, product_tab, qr }, look { background, lighting: neutral|bright|custom, environment_url, exposure 0.5–2, shadow 0–2, auto_rotate, zoom, ar_button: default|custom, ar_text, ar_color, load: scroll|click }, cards { button, button_text, button_position: after|before, button_style: outline|fill, media: image|3d, badge }, tryon { enabled, label, consent, snapshot }, general { post_types, auto_optimise, telemetry, remove_data }.', array( 'required' => true ) ) ),
 				),
 			),
 			'/config/reset'      => array(
@@ -132,8 +132,13 @@ class AR_TRY_ON_Admin_Routes {
 				array( 'GET', 'site_check', $admin, __( 'Check the site for AtlasAR', 'ar-vr-3d-model-try-on' ), __( 'A quick check of what AtlasAR needs: HTTPS, writable uploads, WooCommerce, PHP version, a product with 3D, upload size limit. Each item: ok and a sentence.', 'ar-vr-3d-model-try-on' ) ),
 			),
 			'/tracker'           => array(
-				array( 'POST', 'tracker_download', $admin, __( 'Download the try-on files to this site', 'ar-vr-3d-model-try-on' ), __( 'Downloads the try-on’s face-tracking files (about 15 MB, MediaPipe) into the uploads folder and uses them instead of the public CDN.', 'ar-vr-3d-model-try-on' ) ),
-				array( 'DELETE', 'tracker_remove', $admin, __( 'Remove the try-on files from this site', 'ar-vr-3d-model-try-on' ), __( 'Deletes the face-tracking files from the uploads folder; the try-on uses the public CDN again.', 'ar-vr-3d-model-try-on' ) ),
+				array(
+					'POST', 'tracker_download', $admin,
+					__( 'Download the try-on’s face tracker', 'ar-vr-3d-model-try-on' ),
+					__( 'Downloads the face tracker (about 15 MB, MediaPipe by Google) from jsDelivr and Google into the uploads folder, checks it, and serves it to shoppers from this site. A new shop shows the try-on button only after this. Files that are already here are kept.', 'ar-vr-3d-model-try-on' ),
+					array( 'step' => self::arg( 'boolean', 'true: download only the next missing file and change nothing for shoppers yet (repeat until "present" is true, then call once without it).', array( 'default' => false ) ) ),
+				),
+				array( 'DELETE', 'tracker_remove', $admin, __( 'Remove the face tracker from this site', 'ar-vr-3d-model-try-on' ), __( 'Deletes the face tracker from the uploads folder. The try-on button disappears until the next download; a shop that used try-on before AtlasAR 3.2 goes back to jsDelivr and Google.', 'ar-vr-3d-model-try-on' ) ),
 			),
 		);
 		foreach ( $routes as $path => $methods ) {
@@ -496,18 +501,21 @@ class AR_TRY_ON_Admin_Routes {
 
 	/* ------------------------------------------------------------------- try-on files */
 
-	public static function tracker_download() {
-		$res = AR_TRY_ON_Tracker_Files::download();
+	/** AR-196: with `step` one file per request, so no host stops a long request and the bar is real. */
+	public static function tracker_download( \WP_REST_Request $r ) {
+		$step = (bool) $r['step'];
+		$res  = AR_TRY_ON_Tracker_Files::download( $step );
 		if ( is_wp_error( $res ) ) {
 			return new \WP_Error( $res->get_error_code(), $res->get_error_message(), array( 'status' => 502 ) );
 		}
-		AR_TRY_ON_Settings::update( array( 'tryon' => array( 'tracker' => 'self' ) ) );
-		return array( 'tracker' => $res, 'settings' => AR_TRY_ON_Settings::all() );
+		if ( ! $step ) {
+			AR_TRY_ON_Tracker_Files::use_local();
+		}
+		return array( 'tracker' => AR_TRY_ON_Tracker_Files::status() );
 	}
 
 	public static function tracker_remove() {
-		AR_TRY_ON_Settings::update( array( 'tryon' => array( 'tracker' => 'cdn' ) ) );
-		return array( 'tracker' => AR_TRY_ON_Tracker_Files::remove(), 'settings' => AR_TRY_ON_Settings::all() );
+		return array( 'tracker' => AR_TRY_ON_Tracker_Files::remove() );
 	}
 
 	/* ----------------------------------------------------------------------- check */

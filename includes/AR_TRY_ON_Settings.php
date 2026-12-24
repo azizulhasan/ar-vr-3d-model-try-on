@@ -86,7 +86,6 @@ class AR_TRY_ON_Settings {
 				'label'    => array( 'type' => 'text', 'default' => __( 'Try it on', 'ar-vr-3d-model-try-on' ), 'max' => 60 ),
 				'consent'  => array( 'type' => 'textarea', 'default' => __( 'To try this on, allow your camera. The picture stays on your device: nothing is recorded or sent.', 'ar-vr-3d-model-try-on' ), 'max' => 500 ),
 				'snapshot' => array( 'type' => 'bool', 'default' => true ),
-				'tracker'  => array( 'type' => 'enum', 'default' => 'cdn', 'options' => array( 'cdn', 'self' ) ),
 			),
 			'general'    => array(
 				'post_types'    => array( 'type' => 'post_types', 'default' => array( 'product' ) ),
