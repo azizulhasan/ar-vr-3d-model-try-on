@@ -206,7 +206,7 @@ class AR_TRY_ON_Deactivation {
 				<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>">
 				<input type="hidden" name="_ajax_nonce" value="<?php echo esc_attr( wp_create_nonce( self::ACTION ) ); ?>">
 				<div class="atlas-ar-dr-head">
-					<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="7" fill="#0e6b5c"></rect><path d="M8 19 14 7l6 12M10.5 15h7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+					<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#0e6b5c"></rect><ellipse cx="16" cy="23.6" rx="10.5" ry="3.2" fill="none" stroke="#7ff0cf" stroke-width="1.6" stroke-opacity=".7"></ellipse><path d="M16 6.5l7 4v8.2l-7 4-7-4v-8.2z" fill="#2fbf96"></path><path d="M16 6.5l7 4-7 4-7-4z" fill="#c8f8e8"></path><path d="M9 10.5l7 4v8.2l-7-4z" fill="#62e2bf"></path></svg>
 					<h2 id="atlas-ar-dr-title"><?php esc_html_e( 'Why are you deactivating AtlasAR?', 'ar-vr-3d-model-try-on' ); ?></h2>
 					<button type="button" class="atlas-ar-dr-close" data-do="cancel" aria-label="<?php esc_attr_e( 'Close', 'ar-vr-3d-model-try-on' ); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
 				</div>
