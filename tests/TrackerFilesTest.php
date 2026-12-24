@@ -35,6 +35,9 @@ final class TrackerFilesTest extends TestCase {
 	/** what an address answers: null = the right file, a string = that body, WP_Error = no connection */
 	private $answer = null;
 
+	/** the code the shop's own server answers with after the rules are written */
+	private $own_site = 200;
+
 	protected function setUp(): void {
 		$this->option   = get_option( AR_TRY_ON_Tracker_Files::OPTION );
 		$this->settings = get_option( AR_TRY_ON_Settings::OPTION );
@@ -78,6 +81,9 @@ final class TrackerFilesTest extends TestCase {
 	}
 
 	public function http( $pre, $args, $url ) {
+		if ( 0 === strpos( $url, 'https://shop.test/' ) ) {
+			return array( 'headers' => array(), 'body' => '', 'response' => array( 'code' => $this->own_site, 'message' => '' ), 'cookies' => array(), 'filename' => null );
+		}
 		$this->asked[] = $url;
 		if ( is_wp_error( $this->answer ) ) {
 			return $this->answer;
@@ -191,7 +197,8 @@ final class TrackerFilesTest extends TestCase {
 		$this->assertNull( AR_TRY_ON_Viewer::tryon_options( $id ), 'downloaded, not used yet' );
 		AR_TRY_ON_Tracker_Files::use_local();
 		$opts = AR_TRY_ON_Viewer::tryon_options( $id );
-		$this->assertSame( array( 'face' => 'https://shop.test/uploads/atlasar/mediapipe/face_landmarker.task', 'wasmBase' => 'https://shop.test/uploads/atlasar/mediapipe/wasm' ), $opts['tryonModels'] );
+		$base = 'https://shop.test/uploads/atlasar/mediapipe/' . AR_TRY_ON_Viewer::MEDIAPIPE . '/';
+		$this->assertSame( array( 'face' => $base . 'face_landmarker.task', 'wasmBase' => $base . 'wasm' ), $opts['tryonModels'] );
 		$this->assertSame( 'tryon', AR_TRY_ON_Cards::decide( $id, true )['action'] );
 	}
 
@@ -226,6 +233,39 @@ final class TrackerFilesTest extends TestCase {
 		$res          = AR_TRY_ON_Tracker_Files::download();
 		$this->assertSame( 'atlas_ar_checksum', $res->get_error_code() );
 		$this->assertFileDoesNotExist( AR_TRY_ON_Tracker_Files::dir() . 'wasm/a.js' );
+	}
+
+	public function test_the_files_get_a_compressed_copy_and_rules_when_all_are_here(): void {
+		$this->state( false, false );
+		AR_TRY_ON_Tracker_Files::download( true );
+		$dir = AR_TRY_ON_Tracker_Files::dir();
+		$this->assertFileDoesNotExist( $dir . '.htaccess', 'not before the last file' );
+		AR_TRY_ON_Tracker_Files::download();
+		foreach ( $this->files as $name => $body ) {
+			$this->assertSame( $body, gzdecode( file_get_contents( $dir . $name . '.gz' ) ) ); // phpcs:ignore
+		}
+		$rules = file_get_contents( $dir . '.htaccess' ); // phpcs:ignore
+		$this->assertStringContainsString( 'Content-Encoding gzip', $rules );
+		$this->assertStringContainsString( 'max-age=31536000', $rules );
+		$this->assertSame( substr_count( $rules, '<IfModule' ), substr_count( $rules, '</IfModule>' ) );
+	}
+
+	public function test_a_host_that_forbids_the_rules_goes_on_without_them(): void {
+		$this->state( false, false );
+		$this->own_site = 500;
+		$this->assertTrue( AR_TRY_ON_Tracker_Files::download()['present'] );
+		$this->assertFileDoesNotExist( AR_TRY_ON_Tracker_Files::dir() . '.htaccess' );
+		AR_TRY_ON_Tracker_Files::use_local();
+		$this->assertSame( 'self', AR_TRY_ON_Tracker_Files::source() );
+	}
+
+	public function test_remove_deletes_every_version(): void {
+		$this->state( false, false );
+		AR_TRY_ON_Tracker_Files::download();
+		$root = dirname( AR_TRY_ON_Tracker_Files::dir() );
+		wp_mkdir_p( $root . '/0.0.1' );
+		AR_TRY_ON_Tracker_Files::remove();
+		$this->assertDirectoryDoesNotExist( $root );
 	}
 
 	public function test_remove_goes_back_to_what_the_shop_had(): void {
