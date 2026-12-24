@@ -1,0 +1,26 @@
+/* AR-204: the deactivation form on the Plugins page (a <dialog>, so only its own classes are used) */
+.atlas-ar-dr{width:540px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);box-sizing:border-box;padding:0;border:0;border-radius:8px;background:#fff;color:#1d2327;font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.atlas-ar-dr::backdrop{background:rgba(0,0,0,.5)}
+.atlas-ar-dr *{box-sizing:border-box}
+.atlas-ar-dr [hidden]{display:none}
+.atlas-ar-dr-head{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid #dcdcde}
+.atlas-ar-dr-head svg{flex:none}
+.atlas-ar-dr h2{flex:1;margin:0;font-size:18px;line-height:1.35;color:inherit}
+.atlas-ar-dr-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin-inline-end:-12px;padding:0;border:0;border-radius:4px;background:transparent;color:#50575e;cursor:pointer}
+.atlas-ar-dr-close:hover{color:#1d2327}
+.atlas-ar-dr-body{display:flex;flex-direction:column;gap:16px;padding:18px 24px}
+.atlas-ar-dr-body p{margin:0;font-size:14px;color:#50575e}
+.atlas-ar-dr fieldset{min-width:0;margin:0;padding:0;border:0}
+.atlas-ar-dr legend{margin-bottom:6px;padding:0;font-weight:600}
+.atlas-ar-dr .atlas-ar-dr-choice{display:flex;align-items:flex-start;gap:10px;padding:6px 0;cursor:pointer}
+.atlas-ar-dr .atlas-ar-dr-choice input{flex:none;margin:2px 0 0}
+.atlas-ar-dr-more{margin:0 0 8px;padding-inline-start:26px;font-size:13px}
+.atlas-ar-dr-more label{display:block;color:#3c434a}
+.atlas-ar-dr-more textarea{display:block;width:100%;margin:4px 0;padding:8px;font-size:14px;resize:vertical}
+.atlas-ar-dr-consent{padding:8px 14px 12px;border:1px solid #dcdcde;border-radius:6px;background:#f6f7f7}
+.atlas-ar-dr-consent p{margin-top:4px;font-size:13px}
+.atlas-ar-dr-consent strong{color:#1d2327}
+.atlas-ar-dr-foot{position:sticky;bottom:0;background:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 24px;border-top:1px solid #dcdcde}
+.atlas-ar-dr-foot .button{min-height:44px;padding:0 16px}
+.atlas-ar-dr-foot .button-link{min-height:44px;padding:0 6px;color:#50575e}
+.atlas-ar-dr :focus-visible{outline:2px solid #2271b1;outline-offset:2px}

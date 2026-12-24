@@ -892,7 +892,7 @@
 			el('div', { className: 'atlas-ar-wizard-optin' },
 				el(C.CheckboxControl, {
 					label: __('Help improve AtlasAR: share usage data with AtlasAiDev', 'ar-vr-3d-model-try-on'),
-					help: __('Off unless you tick it. Sent once a week: this site’s address and name, the admin’s name and email, the IP address, WordPress, PHP and server versions, active plugins and the theme. Never your products, files or visitors. You can change this any time under Settings.', 'ar-vr-3d-model-try-on'),
+					help: __('Off unless you tick it. Sent once a week: this site’s address, name and language, the administrator’s name and email addresses, the site’s public IP address (looked up at icanhazip.com), WordPress, PHP, database and server details, the list of installed plugins and the theme. Never your products, files or visitors. You can change this any time under Settings.', 'ar-vr-3d-model-try-on'),
 					checked: !!s.general.telemetry,
 					// saved at once: the plugin buttons below leave this page
 					onChange: function (v) { ctx.set('general', 'telemetry', v); ctx.save(Object.assign({}, s, { general: Object.assign({}, s.general, { telemetry: v }) })).catch(function () {}); },
