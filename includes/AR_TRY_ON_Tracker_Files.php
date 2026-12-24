@@ -3,7 +3,7 @@
  * AR-196: the try-on's face tracker (Google's MediaPipe), kept on this site.
  *
  * The plugin does not ship these files (about 15 MB). An administrator downloads them once, with one
- * click on AtlasAR › Try-on, into uploads/atlasar/mediapipe/; shoppers then get them from the shop's
+ * click on AtlasAR › Try-on, into uploads/atlasar/mediapipe/<version>/; shoppers then get them from the shop's
  * own site. This class is the one place that knows the files, checks them and says where a shopper's
  * browser gets them from:
  *   self  this site (downloaded)
@@ -84,16 +84,21 @@ class AR_TRY_ON_Tracker_Files {
 		return $files;
 	}
 
-	/** @return string folder (absolute) */
-	public static function dir() {
-		$up = wp_upload_dir( null, false );
-		return trailingslashit( $up['basedir'] ) . AR_TRY_ON_Library::DIR . '/mediapipe/';
+	/** The folder of every version, below uploads. */
+	private static function root() {
+		return AR_TRY_ON_Library::DIR . '/mediapipe/';
 	}
 
-	/** @return string folder (address) */
+	/** @return string folder of this version (absolute). Browsers keep the files for a year, so another version needs another address. */
+	public static function dir() {
+		$up = wp_upload_dir( null, false );
+		return trailingslashit( $up['basedir'] ) . self::root() . AR_TRY_ON_Viewer::MEDIAPIPE . '/';
+	}
+
+	/** @return string folder of this version (address) */
 	public static function url() {
 		$up = wp_upload_dir( null, false );
-		return trailingslashit( $up['baseurl'] ) . AR_TRY_ON_Library::DIR . '/mediapipe/';
+		return trailingslashit( $up['baseurl'] ) . self::root() . AR_TRY_ON_Viewer::MEDIAPIPE . '/';
 	}
 
 	/** This file is here and whole. The size is exact, so files of another tracker version do not count. */
@@ -238,7 +243,71 @@ class AR_TRY_ON_Tracker_Files {
 				break;
 			}
 		}
+		if ( self::present() ) {
+			self::speed_up();
+		}
 		return self::status();
+	}
+
+	/**
+	 * Many servers send these file types uncompressed and without a caching rule (15 MB for every
+	 * visit). Put a compressed copy beside each file (about 7 MB together) and tell Apache and
+	 * LiteSpeed to send it and to let browsers keep it. Other servers ignore the rules and send the
+	 * files as before; so does a server on which any of this fails.
+	 */
+	private static function speed_up() {
+		global $wp_filesystem;
+		$rules = self::dir() . '.htaccess';
+		if ( is_file( $rules ) || ! function_exists( 'gzencode' ) || ( ! $wp_filesystem && ! WP_Filesystem() ) ) {
+			return;
+		}
+		foreach ( array_keys( self::files() ) as $name ) {
+			$body = $wp_filesystem->get_contents( self::dir() . $name );
+			$gz   = is_string( $body ) ? gzencode( $body, 9 ) : false;
+			if ( ! is_string( $gz ) || ! $wp_filesystem->put_contents( self::dir() . $name . '.gz', $gz ) ) {
+				$wp_filesystem->delete( self::dir() . $name . '.gz' ); // never a half copy
+				return;
+			}
+		}
+		$wp_filesystem->put_contents( $rules, self::rules() );
+		// A host may forbid such rules and answer with an error: then without them.
+		$file = array_keys( self::files() );
+		$code = (int) wp_remote_retrieve_response_code( wp_remote_head( self::url() . $file[0], array( 'timeout' => 10, 'headers' => array( 'Accept-Encoding' => 'gzip' ) ) ) );
+		if ( $code >= 400 ) {
+			$wp_filesystem->delete( $rules );
+		}
+	}
+
+	/** @return string the .htaccess of the folder */
+	private static function rules() {
+		return implode(
+			"\n",
+			array(
+				'# AtlasAR: the face tracker is sent compressed and kept by the browser.',
+				'<IfModule mod_mime.c>',
+				'AddType application/wasm .wasm',
+				'</IfModule>',
+				'<IfModule mod_rewrite.c>',
+				'<IfModule mod_headers.c>',
+				'RewriteEngine On',
+				'RewriteCond %{HTTP:Accept-Encoding} gzip',
+				'RewriteCond %{REQUEST_FILENAME}.gz -f',
+				'RewriteRule ^(.+)\.(js|wasm|task)$ $1.$2.gz [L]',
+				'RewriteRule \.js\.gz$ - [T=text/javascript,E=no-gzip:1]',
+				'RewriteRule \.wasm\.gz$ - [T=application/wasm,E=no-gzip:1]',
+				'RewriteRule \.task\.gz$ - [T=application/octet-stream,E=no-gzip:1]',
+				'<FilesMatch "\.(js|wasm|task)\.gz$">',
+				'Header set Content-Encoding gzip',
+				'</FilesMatch>',
+				'<FilesMatch "\.(js|wasm|task)(\.gz)?$">',
+				'Header append Vary Accept-Encoding',
+				'Header set Cache-Control "public, max-age=31536000, immutable"',
+				'</FilesMatch>',
+				'</IfModule>',
+				'</IfModule>',
+				'',
+			)
+		);
 	}
 
 	/** The reason, with the addresses to ask the host for. */
@@ -259,8 +328,10 @@ class AR_TRY_ON_Tracker_Files {
 		$state          = self::state();
 		$state['local'] = false;
 		update_option( self::OPTION, $state, true );
-		if ( ( $wp_filesystem || WP_Filesystem() ) && $wp_filesystem->is_dir( self::dir() ) ) {
-			$wp_filesystem->rmdir( self::dir(), true );
+		$up  = wp_upload_dir( null, false );
+		$all = trailingslashit( $up['basedir'] ) . self::root(); // every version
+		if ( ( $wp_filesystem || WP_Filesystem() ) && $wp_filesystem->is_dir( $all ) ) {
+			$wp_filesystem->rmdir( $all, true );
 		}
 		clearstatcache();
 		AR_TRY_ON_Cards::forget();
