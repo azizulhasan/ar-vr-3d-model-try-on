@@ -12,6 +12,7 @@
 
 namespace AR_TRY_ON_Admin; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Stable internal namespace (see AR-66).
 
+use AR_TRY_ON\AR_TRY_ON_Claude;
 use AR_TRY_ON\AR_TRY_ON_Frontend;
 use AR_TRY_ON\AR_TRY_ON_Library;
 
@@ -23,6 +24,7 @@ class AR_TRY_ON_Library_Page {
 
 	const SLUG   = 'atlas-ar-library';
 	const HANDLE = 'atlas-ar-library';
+	const CLAUDE = 'atlas-ar-claude';
 
 	/** @var string the page's hook suffix */
 	private static $hook = '';
@@ -96,6 +98,7 @@ class AR_TRY_ON_Library_Page {
 		if ( self::$hook && $hook === self::$hook ) {
 			self::enqueue_shell();
 			self::enqueue();
+			self::enqueue_claude();
 			/**
 			 * The 3D Library page is loading: add-ons enqueue their scripts here (AtlasAR Pro's
 			 * "Make with AI" uses the atlasAr.library.actions filter).
@@ -129,6 +132,41 @@ class AR_TRY_ON_Library_Page {
 		}
 		wp_enqueue_script( AR_TRY_ON_Dashboard::SHELL );
 		wp_enqueue_style( AR_TRY_ON_Dashboard::SHELL );
+	}
+
+	/**
+	 * "Make with Claude": only for people who may use it. The page never waits for AtlasAR Cloud:
+	 * it starts with what is remembered, and the script asks for the rest.
+	 */
+	private static function enqueue_claude() {
+		if ( ! AR_TRY_ON_Claude::can_use() || ! \AR_TRY_ON\AR_TRY_ON_Cloud::available() ) {
+			return;
+		}
+		$js  = ATLAS_AR_PLUGIN_PATH . 'admin/js/atlas-ar-claude.js';
+		$css = ATLAS_AR_PLUGIN_PATH . 'admin/css/atlas-ar-claude.css';
+		wp_enqueue_media(); // choose the photo from the Media Library
+		wp_enqueue_script( self::CLAUDE, ATLAS_AR_PLUGIN_URL . 'admin/js/atlas-ar-claude.js', array( self::HANDLE, 'wp-date' ), (string) filemtime( $js ), true );
+		wp_set_script_translations( self::CLAUDE, 'ar-vr-3d-model-try-on' );
+		$job = AR_TRY_ON_Claude::job();
+		if ( isset( $job['model'] ) ) {
+			$job['model'] = AR_TRY_ON_Library::for_user( $job['model'] );
+		}
+		wp_add_inline_script(
+			self::CLAUDE,
+			'atlasArLibrary.claude = ' . wp_json_encode(
+				array(
+					'offer'      => AR_TRY_ON_Claude::offer( false ),
+					'job'        => $job,
+					'maxBytes'   => AR_TRY_ON_Claude::MAX_BYTES,
+					'maxUpload'  => min( AR_TRY_ON_Claude::MAX_BYTES, wp_max_upload_size() ),
+					'privacyUrl' => AR_TRY_ON_Claude::PRIVACY_URL,
+					'proUrl'     => AR_TRY_ON_Admin::link( AR_TRY_ON_Admin::PRO_URL, 'library', 'claude_limit' ),
+				),
+				JSON_HEX_TAG | JSON_HEX_AMP
+			) . ';',
+			'before'
+		);
+		wp_enqueue_style( self::CLAUDE, ATLAS_AR_PLUGIN_URL . 'admin/css/atlas-ar-claude.css', array( self::HANDLE ), (string) filemtime( $css ) );
 	}
 
 	/** Load the library script and style (also for the picker on product screens). */
