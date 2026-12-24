@@ -57,6 +57,7 @@
 /* AR-206: the AtlasAR cube, where the page has no side menu to show it (phones) or stands on its own */
 .atlas-ar-cloud-tip::before,.atlas-ar-wizard-head::before,#atlas-ar-panel .hndle::before{content:"";flex:none;width:var(--atlas-ar-logo,28px);height:var(--atlas-ar-logo,28px);background:url(../images/atlasar-logo.svg) center/contain no-repeat}
 .atlas-ar-cloud-tip{--atlas-ar-logo:36px}
+.atlas-ar-cloud-tip::before{align-self:flex-start}
 .atlas-ar-cloud-tip>div:first-child{flex:1 1 240px}
 #atlas-ar-panel .hndle{--atlas-ar-logo:22px;justify-content:flex-start;gap:8px}
 .atlas-ar-cloud-tip ul{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;padding:0;list-style:none;color:var(--atlas-ar-ink-2)}

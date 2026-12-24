@@ -146,7 +146,7 @@
 /* The setup wizard in the frame: the step in the pane, Back / Continue in its footer. */
 .atlas-ar-pane--wizard .atlas-ar-wizard{max-width:880px;margin:0 auto}
 .atlas-ar-pane--wizard .atlas-ar-wizard-head{justify-content:space-between}
-.atlas-ar-pane--wizard .atlas-ar-wizard-head p{flex:initial}
+.atlas-ar-pane--wizard .atlas-ar-wizard-head p{flex:1 1 0}
 .atlas-ar-pane--wizard .atlas-ar-pane-foot .atlas-ar-wizard-nav{max-width:880px;margin:0 auto}
 /* Snackbars (WordPress SnackbarList): bottom of the window, above the status bar. */
 .atlas-ar-snackbars{position:fixed;bottom:calc(var(--atlas-ar-statusbar) + 12px);inset-inline-end:16px;z-index:100;width:auto;max-width:min(420px,calc(100vw - 32px))}
