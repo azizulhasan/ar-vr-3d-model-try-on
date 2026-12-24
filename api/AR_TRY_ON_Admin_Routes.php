@@ -23,6 +23,7 @@
 
 namespace ATLAS_AR_API;
 
+use AR_TRY_ON\AR_TRY_ON_Cards;
 use AR_TRY_ON\AR_TRY_ON_Cloud;
 use AR_TRY_ON\AR_TRY_ON_Library;
 use AR_TRY_ON\AR_TRY_ON_Product;
@@ -197,7 +198,7 @@ class AR_TRY_ON_Admin_Routes {
 			// AR-160: the move from AtlasAR 2.x (Products shows its progress / what failed).
 			'migration'  => array_intersect_key( \AR_TRY_ON\AR_TRY_ON_Migration::state(), array_flip( array( 'status', 'moved', 'failed', 'finished' ) ) ),
 			'woo'        => class_exists( 'WooCommerce' ),
-			'blockTheme' => wp_is_block_theme(), // AR-176: the card button's style choice
+			'blockTheme' => AR_TRY_ON_Cards::is_block_theme(), // AR-176: the card button's style choice
 			'counts'     => array(
 				'models'   => (int) wp_count_posts( AR_TRY_ON_Library::POST_TYPE )->publish,
 				'with3d'   => self::count_with_model(),

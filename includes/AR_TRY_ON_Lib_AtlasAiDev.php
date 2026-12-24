@@ -70,6 +70,7 @@ final class AR_TRY_ON_Lib_AtlasAiDev {
         // `audience` (free | pro | all) is matched against whether AtlasAR Pro is active.
         // AtlasAR's own class (not the library's shared Promotions, which another plugin may load first).
         $this->promotion = new AR_TRY_ON_Promotions( $this->client );
+        // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Text notices only (JSON), read by the server for administrators; no script, style or picture is loaded from there. Disclosed in the readme.
         $this->promotion->set_source( 'https://raw.githubusercontent.com/atlasaidev/plugins/main/ar-vr-3d-model-try-on-promotions.json' );
         $this->promotion->init();
         add_filter( $this->client->getSlug() . '_promo_audience', array( __CLASS__, 'promo_audience' ) );

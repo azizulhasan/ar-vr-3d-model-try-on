@@ -183,6 +183,16 @@ class AR_TRY_ON_Cards {
 	/* -------------------------------------------------------------------- button */
 
 	/**
+	 * Whether the site uses a block theme. Block themes and wp_is_block_theme() came with
+	 * WordPress 5.9; the plugin runs from 5.7, where every theme is a classic one.
+	 *
+	 * @return bool
+	 */
+	public static function is_block_theme() {
+		return function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
+	}
+
+	/**
 	 * The card button for a product (empty when the card shows none).
 	 *
 	 * @param int  $post_id
@@ -199,7 +209,7 @@ class AR_TRY_ON_Cards {
 			return '';
 		}
 		$cards = AR_TRY_ON_Settings::get( 'cards' );
-		$block = wp_is_block_theme();
+		$block = self::is_block_theme();
 		$style = 'fill' === $cards['button_style'] ? 'fill' : 'outline';
 		// Block themes: the theme's button (and its outline / fill style); classic themes: WooCommerce's .button.
 		$class = $block ? 'wp-block-button__link wp-element-button' : 'button';
@@ -394,9 +404,13 @@ class AR_TRY_ON_Cards {
 			return '';
 		}
 		$names = array(
+			/* translators: %s: product name */
 			'3d'      => __( 'View %s in 3D and AR', 'ar-vr-3d-model-try-on' ),
+			/* translators: %s: product name */
 			'wall'    => __( 'View %s in 3D and on your wall', 'ar-vr-3d-model-try-on' ),
+			/* translators: %s: product name */
 			'glasses' => __( 'Try %s on', 'ar-vr-3d-model-try-on' ),
+			/* translators: %s: product name */
 			'hat'     => __( 'Try %s on', 'ar-vr-3d-model-try-on' ),
 		);
 		return sprintf(
