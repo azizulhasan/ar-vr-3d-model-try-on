@@ -4,7 +4,7 @@ Tags: 3d model viewer, augmented reality, virtual try on, woocommerce, 3d viewer
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.3
+Stable tag: 3.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -209,6 +209,14 @@ Please report security bugs found in the source code of the 3D Viewer – 3D Mod
 8. Pro Features - Compression Settings
 
 == Changelog ==
+
+= 3.2.0 ( 24 December 2026 ) =
+* New: "Make with Claude" in the 3D Library. Connect the free AtlasAR Cloud, upload one product photo, and Claude, the AI made by Anthropic, builds a 3D model at the real size in a few minutes. Up to 5 models in total for every user, while the offer's credit lasts. The photo is sent only after you tick the box to agree.
+* New: Virtual try-on keeps its face tracker on your own site. Download it once with one click on the Try-on screen, and your shoppers no longer load it from Google. If you already use try-on, everything goes on as before until you download it.
+* Improvement: Try-on starts faster with the tracker on your own site: it is sent compressed (about 7 MB instead of 15 MB) and the browser keeps it for the next visit.
+* Improvement: The Integrations screen explains how to make 3D models with your own Meshy AI, Tripo3D, Claude, ChatGPT or Gemini account in AtlasAR Pro.
+* Improvement: The icons of our other plugins on the More plugins screen now ship with AtlasAR.
+* Fix: The 3D buttons on product cards and the dashboard no longer stop with an error on WordPress 5.7 and 5.8.
 
 = 3.1.3 ( 2 December 2026 ) =
 * Fix: AtlasAR now always loads its own files. On some setups (WP-CLI started from a project folder, or Composer-managed WordPress sites) it could load another project's files by mistake and stop with an error.
@@ -575,6 +583,9 @@ Fixed bug on helper file.
 * Initial release
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+Make up to 5 free 3D models from product photos with Claude, and keep try-on's face tracker on your own site so it starts faster. Your settings stay as they are. AtlasAR Pro users: update Pro to 4.2 too.
 
 = 3.1.3 =
 Fixes a possible error on sites managed with WP-CLI or Composer. Nothing else changes, safe to update.
