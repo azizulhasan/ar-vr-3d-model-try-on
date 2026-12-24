@@ -4,7 +4,7 @@
 .atlas-ar-dr *{box-sizing:border-box}
 .atlas-ar-dr [hidden]{display:none}
 .atlas-ar-dr-head{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid #dcdcde}
-.atlas-ar-dr-head svg{flex:none}
+.atlas-ar-dr-head img{flex:none}
 .atlas-ar-dr h2{flex:1;margin:0;font-size:18px;line-height:1.35;color:inherit}
 .atlas-ar-dr-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin-inline-end:-12px;padding:0;border:0;border-radius:4px;background:transparent;color:#50575e;cursor:pointer}
 .atlas-ar-dr-close:hover{color:#1d2327}

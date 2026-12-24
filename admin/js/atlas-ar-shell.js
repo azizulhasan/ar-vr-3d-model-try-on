@@ -158,7 +158,7 @@
 		var ver = b.version || sb.version || '';
 		var also = sb.version && b.version && sb.version !== b.version ? sb.version : '';
 		return el('div', { className: 'atlas-ar-rail-brand' },
-			el('span', { className: 'atlas-ar-rail-logo', 'aria-hidden': 'true' }, 'AR'),
+			el('span', { className: 'atlas-ar-rail-logo', 'aria-hidden': 'true' }),
 			el('span', { className: 'atlas-ar-rail-text' },
 				el('span', { className: 'atlas-ar-rail-name' }, name, badge ? el('span', { className: 'atlas-ar-rail-badge' }, badge) : null),
 				ver ? el('span', { className: 'atlas-ar-rail-version' },

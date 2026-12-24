@@ -127,6 +127,29 @@ final class AdminShellTest extends TestCase {
 		}
 	}
 
+	/** AR-206: WordPress repaints only `fill`, so the menu icon must be an SVG data URI with fills alone. */
+	public function test_menu_icon_is_an_svg_wordpress_can_repaint(): void {
+		$uri = \AR_TRY_ON_Admin\AR_TRY_ON_Admin::menu_icon();
+		$this->assertStringStartsWith( 'data:image/svg+xml;base64,', $uri );
+		$svg = base64_decode( substr( $uri, 26 ), true );
+		$xml = simplexml_load_string( (string) $svg );
+		$this->assertNotFalse( $xml );
+		$this->assertCount( 4, $xml->path );
+		foreach ( $xml->path as $path ) {
+			$this->assertNotEmpty( (string) $path['fill'] );
+		}
+		$this->assertStringNotContainsString( 'stroke', $svg );
+	}
+
+	/** AR-206: every screen shows the one shared cube file, and no letters stand in for it. */
+	public function test_every_logo_place_uses_the_cube_file(): void {
+		$this->assertFileExists( ATLAS_AR_PLUGIN_PATH . 'admin/images/atlasar-logo.svg' );
+		foreach ( array( 'admin/css/atlas-ar-shell.css', 'admin/css/atlas-ar-admin.css', 'includes/AR_TRY_ON_Deactivation.php' ) as $file ) {
+			$this->assertStringContainsString( 'images/atlasar-logo.svg', (string) file_get_contents( ATLAS_AR_PLUGIN_PATH . $file ), $file );
+		}
+		$this->assertStringNotContainsString( "}, 'AR')", (string) file_get_contents( ATLAS_AR_PLUGIN_PATH . 'admin/js/atlas-ar-shell.js' ) );
+	}
+
 	public function test_scripts_are_registered_with_the_kit_handle_kept(): void {
 		AR_TRY_ON_Dashboard::register();
 		$scripts = wp_scripts();

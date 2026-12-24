@@ -23,7 +23,7 @@
 /* ------------------------------------------------------------------ side menu */
 .atlas-ar-rail{grid-area:rail;display:flex;flex-direction:column;min-height:0;overflow:auto;background:var(--atlas-ar-surface);border-inline-end:1px solid var(--atlas-ar-line)}
 .atlas-ar-rail-brand{display:flex;align-items:center;gap:10px;flex:none;min-height:var(--atlas-ar-header);padding:0 16px;box-sizing:border-box;border-bottom:1px solid var(--atlas-ar-line)}
-.atlas-ar-rail-logo{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:var(--atlas-ar-radius-lg);background:var(--atlas-ar-brand);color:#fff;font-size:13px;font-weight:700;letter-spacing:.02em}
+.atlas-ar-rail-logo{flex:none;width:32px;height:32px;background:url(../images/atlasar-logo.svg) center/contain no-repeat}
 .atlas-ar-rail-text{display:flex;flex-direction:column;min-width:0}
 .atlas-ar-rail-name{font-size:15px;font-weight:600;line-height:1.3}
 .atlas-ar-rail-badge{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:999px;background:var(--atlas-ar-pro-badge);color:var(--atlas-ar-pro-ink);font-size:10px;font-weight:700;line-height:1.5;text-transform:uppercase;vertical-align:middle}
@@ -265,6 +265,6 @@ body.rtl .atlas-ar-rail.is-drawer{animation-name:atlas-ar-slide-rtl}
 }
 @media (forced-colors:active){
 	.atlas-ar-nav-item.is-current,.atlas-ar-hsearch-option.is-active{outline:2px solid Highlight;outline-offset:-2px}
-	.atlas-ar-count,.atlas-ar-rail-logo,.atlas-ar-chip{border:1px solid CanvasText}
+	.atlas-ar-count,.atlas-ar-chip{border:1px solid CanvasText}
 	.atlas-ar-app .atlas-ar-nav-item:focus-visible,.atlas-ar-status-link:focus-visible,.atlas-ar-pane:focus-visible{outline-color:Highlight}
 }
