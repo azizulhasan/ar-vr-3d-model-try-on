@@ -912,6 +912,7 @@
 		return el(UI.shell.Pane, { footer: nav, className: 'atlas-ar-pane--wizard' },
 			el('div', { className: 'atlas-ar-wizard' },
 				el('div', { className: 'atlas-ar-wizard-head' },
+					el(UI.shell.Logo, { className: 'atlas-ar-wizard-logo' }),
 					el('p', null, __('About 2 minutes — you can change everything later', 'ar-vr-3d-model-try-on')),
 					el(C.Button, { variant: 'link', onClick: function () { finish(true); } }, __('Skip setup', 'ar-vr-3d-model-try-on'))),
 				el('ol', { className: 'atlas-ar-steps' }, steps.map(function (st, n) {

@@ -150,6 +150,13 @@
 		}).filter(function (g) { return g.items.length; });
 	}
 
+	/** AR-208: the AtlasAR cube; it moves once when the page opens and on mouse-over (atlas-ar-cube.js). */
+	function Logo(props) {
+		var ref = useRef(null), cube = window.AtlasARCube;
+		useEffect(function () { if (cube) cube.playOnce(ref.current, props.className); }, []);
+		return el('span', { ref: ref, className: props.className, 'aria-hidden': 'true', onMouseEnter: function () { if (cube) cube.play(ref.current); } });
+	}
+
 	/** Logo, name, a badge when the brand filter added a word ("AtlasAR Pro" → AtlasAR + Pro), versions. */
 	function Brand() {
 		var b = sb.brand || {};
@@ -158,7 +165,7 @@
 		var ver = b.version || sb.version || '';
 		var also = sb.version && b.version && sb.version !== b.version ? sb.version : '';
 		return el('div', { className: 'atlas-ar-rail-brand' },
-			el('span', { className: 'atlas-ar-rail-logo', 'aria-hidden': 'true' }),
+			el(Logo, { className: 'atlas-ar-rail-logo' }),
 			el('span', { className: 'atlas-ar-rail-text' },
 				el('span', { className: 'atlas-ar-rail-name' }, name, badge ? el('span', { className: 'atlas-ar-rail-badge' }, badge) : null),
 				ver ? el('span', { className: 'atlas-ar-rail-version' },
@@ -524,7 +531,7 @@
 
 	Object.assign(UI.shell, {
 		parseHash: parseHash, formatHash: formatHash, useRoute: useRoute, useMedia: useMedia, railItems: railItems,
-		Shell: Shell, Pane: Pane, Tabs: Tabs, SaveFooter: SaveFooter, notify: notify, Snackbars: Snackbars
+		Logo: Logo, Shell: Shell, Pane: Pane, Tabs: Tabs, SaveFooter: SaveFooter, notify: notify, Snackbars: Snackbars
 	});
 	Object.freeze(UI.shell);
 })(window.AtlasARAdminUI, window.wp);

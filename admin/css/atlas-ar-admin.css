@@ -55,7 +55,7 @@
 
 .atlas-ar-cloud-tip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding:16px 20px;border:1px solid var(--atlas-ar-brand-soft);border-radius:8px;background:var(--atlas-ar-brand-ground-2)}
 /* AR-206: the AtlasAR cube, where the page has no side menu to show it (phones) or stands on its own */
-.atlas-ar-cloud-tip::before,.atlas-ar-wizard-head::before,#atlas-ar-panel .hndle::before{content:"";flex:none;width:var(--atlas-ar-logo,28px);height:var(--atlas-ar-logo,28px);background:url(../images/atlasar-logo.svg) center/contain no-repeat}
+.atlas-ar-cloud-tip::before,.atlas-ar-wizard-logo,#atlas-ar-panel .hndle::before{content:"";flex:none;width:var(--atlas-ar-logo,28px);height:var(--atlas-ar-logo,28px);background:url(../images/atlasar-logo.svg) center/contain no-repeat}
 .atlas-ar-cloud-tip{--atlas-ar-logo:36px}
 .atlas-ar-cloud-tip::before{align-self:flex-start}
 .atlas-ar-cloud-tip>div:first-child{flex:1 1 240px}
