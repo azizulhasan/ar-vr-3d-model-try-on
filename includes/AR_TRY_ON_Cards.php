@@ -149,9 +149,9 @@ class AR_TRY_ON_Cards {
 			return self::$decided[ $key ] = $off; // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.Found
 		}
 		$kind   = '' !== $product['tryon'] ? $product['tryon'] : ( 'wall' === $product['ar_placement'] ? 'wall' : '3d' );
-		$action = '' !== $product['tryon'] && $tryon['enabled'] ? 'tryon' : 'popup';
+		$action = '' !== $product['tryon'] && AR_TRY_ON_Viewer::tryon_ready() ? 'tryon' : 'popup';
 		if ( 'popup' === $action && ! $model ) {
-			return self::$decided[ $key ] = $off; // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.Found -- a photo try-on with try-on switched off: nothing to open
+			return self::$decided[ $key ] = $off; // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.Found -- a photo try-on with try-on switched off or without its face tracker: nothing to open
 		}
 		$decision = array(
 			'button' => $forced || (bool) $cards['button'],
@@ -174,13 +174,23 @@ class AR_TRY_ON_Cards {
 		if ( ! in_array( $decision['kind'], self::KINDS, true ) ) {
 			$decision['kind'] = '3d';
 		}
-		$decision['action'] = 'tryon' === $decision['action'] ? 'tryon' : 'popup';
+		$decision['action'] = 'tryon' === $decision['action'] && AR_TRY_ON_Viewer::tryon_ready() ? 'tryon' : 'popup';
 		$decision['media']  = '3d' === $decision['media'] && $model ? '3d' : 'image';
 		$decision['label']  = '' !== trim( (string) $decision['label'] ) ? (string) $decision['label'] : ( 'tryon' === $decision['action'] ? $tryon['label'] : __( 'View in 3D and AR', 'ar-vr-3d-model-try-on' ) );
 		return self::$decided[ $key ] = $decision; // phpcs:ignore Squiz.PHP.DisallowMultipleAssignments.Found
 	}
 
 	/* -------------------------------------------------------------------- button */
+
+	/**
+	 * Whether the site uses a block theme. Block themes and wp_is_block_theme() came with
+	 * WordPress 5.9; the plugin runs from 5.7, where every theme is a classic one.
+	 *
+	 * @return bool
+	 */
+	public static function is_block_theme() {
+		return function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
+	}
 
 	/**
 	 * The card button for a product (empty when the card shows none).
@@ -199,7 +209,7 @@ class AR_TRY_ON_Cards {
 			return '';
 		}
 		$cards = AR_TRY_ON_Settings::get( 'cards' );
-		$block = wp_is_block_theme();
+		$block = self::is_block_theme();
 		$style = 'fill' === $cards['button_style'] ? 'fill' : 'outline';
 		// Block themes: the theme's button (and its outline / fill style); classic themes: WooCommerce's .button.
 		$class = $block ? 'wp-block-button__link wp-element-button' : 'button';
@@ -394,9 +404,13 @@ class AR_TRY_ON_Cards {
 			return '';
 		}
 		$names = array(
+			/* translators: %s: product name */
 			'3d'      => __( 'View %s in 3D and AR', 'ar-vr-3d-model-try-on' ),
+			/* translators: %s: product name */
 			'wall'    => __( 'View %s in 3D and on your wall', 'ar-vr-3d-model-try-on' ),
+			/* translators: %s: product name */
 			'glasses' => __( 'Try %s on', 'ar-vr-3d-model-try-on' ),
+			/* translators: %s: product name */
 			'hat'     => __( 'Try %s on', 'ar-vr-3d-model-try-on' ),
 		);
 		return sprintf(

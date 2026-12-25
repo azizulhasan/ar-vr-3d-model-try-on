@@ -54,6 +54,12 @@
 .atlas-ar-error{color:var(--atlas-ar-danger)}
 
 .atlas-ar-cloud-tip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding:16px 20px;border:1px solid var(--atlas-ar-brand-soft);border-radius:8px;background:var(--atlas-ar-brand-ground-2)}
+/* AR-206: the AtlasAR cube, where the page has no side menu to show it (phones) or stands on its own */
+.atlas-ar-cloud-tip::before,.atlas-ar-wizard-logo,#atlas-ar-panel .hndle::before{content:"";flex:none;width:var(--atlas-ar-logo,28px);height:var(--atlas-ar-logo,28px);background:url(../images/atlasar-logo.svg) center/contain no-repeat}
+.atlas-ar-cloud-tip{--atlas-ar-logo:36px}
+.atlas-ar-cloud-tip::before{align-self:flex-start}
+.atlas-ar-cloud-tip>div:first-child{flex:1 1 240px}
+#atlas-ar-panel .hndle{--atlas-ar-logo:22px;justify-content:flex-start;gap:8px}
 .atlas-ar-cloud-tip ul{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;padding:0;list-style:none;color:var(--atlas-ar-ink-2)}
 .atlas-ar-checklist ol{margin:0;padding:0;list-style:none}
 .atlas-ar-checklist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--atlas-ar-surface-3)}
@@ -100,7 +106,7 @@
 
 /* Setup wizard */
 .atlas-ar-wizard{max-width:880px;margin:0 auto}
-.atlas-ar-wizard-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:12px}
+.atlas-ar-wizard-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
 .atlas-ar-wizard-head h1{margin:0;font-size:23px;font-weight:400}
 .atlas-ar-wizard-head p{flex:1;margin:0;color:var(--atlas-ar-muted)}
 .atlas-ar-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;list-style:none;counter-reset:step}
@@ -171,6 +177,22 @@
 .atlas-ar-tab-body>.atlas-ar-field{margin-block:0}
 .atlas-ar-panel .atlas-ar-drop{padding:16px}
 .atlas-ar-model-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+
+/*
+ * AR-207: tables on phones. The page itself never scrolls sideways: a product is a stacked block
+ * (like WordPress's own lists), a table of numbers scrolls inside its box.
+ */
+.atlas-ar-table-scroll{overflow-x:auto}
+.atlas-ar-table-scroll:focus-visible{outline:2px solid var(--atlas-ar-action);outline-offset:2px}
+@media (max-width:782px){
+	.atlas-ar-products-table,.atlas-ar-products-table tbody{display:block}
+	.atlas-ar-products-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+	.atlas-ar-products-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:12px}
+	.atlas-ar-products-table tbody td{grid-column:1/-1;padding:0;overflow-wrap:anywhere}
+	.atlas-ar-products-table tbody td:first-child{grid-area:1/1}
+	.atlas-ar-products-table tbody td.atlas-ar-actions{grid-area:1/2}
+	.atlas-ar-products-table td[data-label]::before{content:attr(data-label) ": ";color:var(--atlas-ar-muted)}
+}
 
 @media (max-width:960px){
 	.atlas-ar-split{grid-template-columns:1fr}

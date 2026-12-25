@@ -127,6 +127,49 @@ final class AdminShellTest extends TestCase {
 		}
 	}
 
+	/** AR-206: WordPress repaints only `fill`, so the menu icon must be an SVG data URI with fills alone. */
+	public function test_menu_icon_is_an_svg_wordpress_can_repaint(): void {
+		$uri = \AR_TRY_ON_Admin\AR_TRY_ON_Admin::menu_icon();
+		$this->assertStringStartsWith( 'data:image/svg+xml;base64,', $uri );
+		$svg = base64_decode( substr( $uri, 26 ), true );
+		$xml = simplexml_load_string( (string) $svg );
+		$this->assertNotFalse( $xml );
+		$this->assertCount( 4, $xml->path );
+		foreach ( $xml->path as $path ) {
+			$this->assertNotEmpty( (string) $path['fill'] );
+		}
+		$this->assertStringNotContainsString( 'stroke', $svg );
+	}
+
+	/** AR-206: every screen shows the one shared cube file, and no letters stand in for it. */
+	public function test_every_logo_place_uses_the_cube_file(): void {
+		$this->assertFileExists( ATLAS_AR_PLUGIN_PATH . 'admin/images/atlasar-logo.svg' );
+		foreach ( array( 'admin/css/atlas-ar-shell.css', 'admin/css/atlas-ar-admin.css', 'includes/AR_TRY_ON_Deactivation.php' ) as $file ) {
+			$this->assertStringContainsString( 'images/atlasar-logo.svg', (string) file_get_contents( ATLAS_AR_PLUGIN_PATH . $file ), $file );
+		}
+		$this->assertStringNotContainsString( "}, 'AR')", (string) file_get_contents( ATLAS_AR_PLUGIN_PATH . 'admin/js/atlas-ar-shell.js' ) );
+	}
+
+	/** AR-208: the moving cube loads on every admin page for users who have the menu, and only for them. */
+	public function test_the_moving_cube_loads_for_users_with_the_menu(): void {
+		$cube = AR_TRY_ON_Dashboard::CUBE;
+		AR_TRY_ON_Dashboard::register();
+		$this->assertContains( $cube, wp_scripts()->registered['atlas-ar-shell']->deps, 'the dashboard logo uses it' );
+		$this->assertSame( array(), wp_scripts()->registered[ $cube ]->deps, 'it brings nothing else to every admin page' );
+		if ( ! has_action( 'admin_enqueue_scripts', array( AR_TRY_ON_Dashboard::class, 'enqueue_page' ) ) ) {
+			AR_TRY_ON_Dashboard::init(); // only runs in wp-admin
+		}
+		$this->assertNotFalse( has_action( 'admin_enqueue_scripts', array( AR_TRY_ON_Dashboard::class, 'enqueue_cube' ) ) );
+		wp_dequeue_script( $cube );
+		wp_set_current_user( $this->user( 'editor' ) );
+		AR_TRY_ON_Dashboard::enqueue_cube();
+		$this->assertFalse( wp_script_is( $cube, 'enqueued' ) );
+		wp_set_current_user( $this->user( 'administrator' ) );
+		AR_TRY_ON_Dashboard::enqueue_cube();
+		$this->assertTrue( wp_script_is( $cube, 'enqueued' ) );
+		wp_dequeue_script( $cube );
+	}
+
 	public function test_scripts_are_registered_with_the_kit_handle_kept(): void {
 		AR_TRY_ON_Dashboard::register();
 		$scripts = wp_scripts();

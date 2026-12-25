@@ -11,10 +11,10 @@
  * @package           AR_TRY_ON
  *
  * @wordpress-plugin
- * Plugin Name:       3D Viewer – 3D Model Viewer – Augmented Reality – Virtual Try On
+ * Plugin Name:       3D Model Viewer – Augmented Reality – Virtual Try-On | AtlasAR
  * Plugin URI:        https://atlasaidev.com/
  * Description:       3D Model Viewer & WordPress AR Plugin lets you upload and display 3D models with built-in AR on iOS & Android—no extra apps needed.
- * Version:           3.1.3
+ * Version:           3.2.0
  * Author:            AtlasAiDev
  * Author URI:        https://atlasaidev.com/
  * License:           GPL-3.0+
@@ -154,7 +154,7 @@ class AR_TRY_ON_Init {
 	 */
 	public static function define_constants() {
 		if ( ! defined( 'ATLAS_AR_VERSION' ) ) {
-			define( 'ATLAS_AR_VERSION', apply_filters( 'ATLAS_AR_version', '3.1.3' ) );
+			define( 'ATLAS_AR_VERSION', apply_filters( 'ATLAS_AR_version', '3.2.0' ) );
 		}
 
 		if ( ! defined( 'ATLAS_AR_PLUGIN_NAME' ) ) {
@@ -188,6 +188,7 @@ function atlas_ar_run() {
 	// AR-116: the 3D Library and the shop front end on the viewer SDK (try-on included; the old
 	// try-on runtime and its routes are no longer loaded).
 	\AR_TRY_ON\AR_TRY_ON_Library::register();
+	\AR_TRY_ON\AR_TRY_ON_Tracker_Files::init(); // AR-196: once, whether this shop already uses try-on
 	\AR_TRY_ON\AR_TRY_ON_Migration::init(); // AR-160: once, 2.x data into the 3D Library
 	\AR_TRY_ON\AR_TRY_ON_Stats::init(); // AR-161: shopper analytics, kept on this site
 	\AR_TRY_ON\AR_TRY_ON_Frontend::init();
@@ -196,6 +197,7 @@ function atlas_ar_run() {
 	// AR-133: AtlasAR Cloud checking this site (moving it to another email). atlas_ar_run() runs on
 	// `init`, before any output: answered here, then the request ends.
 	\AR_TRY_ON\AR_TRY_ON_Cloud::answer_verify();
+	\AR_TRY_ON\AR_TRY_ON_Claude::init(); // "Make with Claude" in the 3D Library: brings a finished model in
 	\AR_TRY_ON\AR_TRY_ON_Elementor::init(); // AR-129: widget + live preview (only acts when Elementor runs)
 	add_action( 'rest_api_init', array( '\ATLAS_AR_API\AR_TRY_ON_Library_Routes', 'register' ) );
 	add_action( 'rest_api_init', array( '\ATLAS_AR_API\AR_TRY_ON_Admin_Routes', 'register' ) );

@@ -142,7 +142,7 @@
 				el('input', { ref: fileRef, type: 'file', multiple: true, hidden: true, accept: boot.accept, onChange: function (e) { var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; if (fs.length) upload(fs); } })),
 			err ? el(C.Notice, { status: 'error', isDismissible: false }, err) : null,
 			el('p', { className: 'description' }, __('Without a .usdz file, iPhones open AR from the GLB. “Make a 3D model from a photo” is for flat products: wall art, posters, canvas, rugs and tiles.', 'ar-vr-3d-model-try-on')),
-			el(UI.ProNote, { where: 'product_panel', spot: 'make_3d' }, __('Make a 3D model from one product photo (AtlasAR Cloud, Meshy AI or Tripo3D) with AtlasAR Pro.', 'ar-vr-3d-model-try-on')));
+			el(UI.ProNote, { where: 'product_panel', spot: 'make_3d' }, __('Make a 3D model from one product photo (AtlasAR Cloud, Meshy AI, Tripo3D, Claude, ChatGPT or Gemini) with AtlasAR Pro.', 'ar-vr-3d-model-try-on')));
 	}
 
 	function DisplayTab(ctx) {
@@ -226,7 +226,10 @@
 				!boot.tryonEnabled ? el(C.Notice, { status: 'warning', isDismissible: false }, __('Try-on is turned off in AtlasAR › Try-on, so the button does not show.', 'ar-vr-3d-model-try-on')) : null,
 				el('p', { className: 'description' }, onProduct ? __('The product sits on the face automatically.', 'ar-vr-3d-model-try-on') : __('It sits on the face automatically.', 'ar-vr-3d-model-try-on')),
 				photoBox,
-				hasModel || photoUrl ? el(C.Button, { variant: 'secondary', onClick: test }, __('Test try-on with my camera', 'ar-vr-3d-model-try-on')) : null,
+				boot.tryonEnabled && !boot.trackerReady ? el(C.Notice, { status: 'warning', isDismissible: false },
+					__('Try-on needs its face tracker first: the button shows in your shop after an administrator downloads it once in AtlasAR › Try-on.', 'ar-vr-3d-model-try-on'), ' ',
+					boot.tryonUrl ? el('a', { href: boot.tryonUrl, target: '_blank', rel: 'noopener' }, __('Open Try-on', 'ar-vr-3d-model-try-on'), el('span', { className: 'screen-reader-text' }, __('(opens in a new tab)', 'ar-vr-3d-model-try-on'))) : null) : null,
+				boot.trackerReady && (hasModel || photoUrl) ? el(C.Button, { variant: 'secondary', onClick: test }, __('Test try-on with my camera', 'ar-vr-3d-model-try-on')) : null,
 				err ? el(C.Notice, { status: 'error', isDismissible: false }, err) : null,
 				el(UI.ProNote, { where: 'product_panel', spot: 'tryon_fit' }, __('AtlasAR Pro lets you fine-tune the fit and shows the product in real 3D.', 'ar-vr-3d-model-try-on'))) : null);
 	}
@@ -247,8 +250,8 @@
 			!has3d ? [__('AR: needs a model', 'ar-vr-3d-model-try-on'), '']
 				: arOff ? [__('AR: off (Appearance)', 'ar-vr-3d-model-try-on'), '']
 					: m.files.usdz ? [__('AR: iPhone and Android', 'ar-vr-3d-model-try-on'), 'ok'] : [__('AR: Android; iPhone from the GLB', 'ar-vr-3d-model-try-on'), 'ok'],
-			d.tryon === 'glasses' ? [__('Try-on: glasses', 'ar-vr-3d-model-try-on'), boot.tryonEnabled ? 'ok' : 'note']
-				: d.tryon === 'hat' ? [__('Try-on: cap', 'ar-vr-3d-model-try-on'), boot.tryonEnabled ? 'ok' : 'note'] : [__('Try-on: off', 'ar-vr-3d-model-try-on'), '']
+			d.tryon === 'glasses' ? [__('Try-on: glasses', 'ar-vr-3d-model-try-on'), boot.tryonEnabled && boot.trackerReady ? 'ok' : 'note']
+				: d.tryon === 'hat' ? [__('Try-on: cap', 'ar-vr-3d-model-try-on'), boot.tryonEnabled && boot.trackerReady ? 'ok' : 'note'] : [__('Try-on: off', 'ar-vr-3d-model-try-on'), '']
 		];
 		return el('ul', { className: 'atlas-ar-panel-status', 'aria-label': onProduct ? __('AtlasAR status of this product', 'ar-vr-3d-model-try-on') : __('AtlasAR status', 'ar-vr-3d-model-try-on') },
 			chips.map(function (c, i) { return el('li', { key: i }, el(UI.Chip, { tone: c[1] }, c[0])); }));

@@ -23,6 +23,8 @@ class AR_TRY_ON_Dashboard {
 	const HANDLE   = 'atlas-ar-dashboard';
 	/** AR-180: the desktop-app frame (rail, header, notices bell, status bar). Script and style share the handle. */
 	const SHELL    = 'atlas-ar-shell';
+	/** AR-208: the moving logo cube (menu icon, dashboard, wizard). */
+	const CUBE     = 'atlas-ar-cube';
 	/** AR-181: the header search (index, matching, combobox). */
 	const SEARCH   = 'atlas-ar-search';
 	/** AR-181: the one map of the admin: screens, tabs, settings, actions (the rail, the screens and the search read it). */
@@ -37,6 +39,7 @@ class AR_TRY_ON_Dashboard {
 	public static function init() {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'register' ), 4 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_page' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_cube' ) );
 		add_action( 'admin_init', array( __CLASS__, 'maybe_redirect' ) );
 		add_filter( 'admin_body_class', array( __CLASS__, 'body_class' ) );
 	}
@@ -106,12 +109,23 @@ class AR_TRY_ON_Dashboard {
 		wp_set_script_translations( self::MAP, 'ar-vr-3d-model-try-on' );
 		wp_register_script( self::SEARCH, ATLAS_AR_PLUGIN_URL . 'admin/js/atlas-ar-search.js', array( self::UI, 'wp-a11y' ), $ver( 'admin/js/atlas-ar-search.js' ), true );
 		wp_set_script_translations( self::SEARCH, 'ar-vr-3d-model-try-on' );
-		wp_register_script( self::SHELL, ATLAS_AR_PLUGIN_URL . 'admin/js/atlas-ar-shell.js', array( self::UI, self::SEARCH, 'wp-a11y', 'wp-compose' ), $ver( 'admin/js/atlas-ar-shell.js' ), true );
+		wp_register_script( self::CUBE, ATLAS_AR_PLUGIN_URL . 'admin/js/atlas-ar-cube.js', array(), $ver( 'admin/js/atlas-ar-cube.js' ), true );
+		wp_register_script( self::SHELL, ATLAS_AR_PLUGIN_URL . 'admin/js/atlas-ar-shell.js', array( self::UI, self::SEARCH, self::CUBE, 'wp-a11y', 'wp-compose' ), $ver( 'admin/js/atlas-ar-shell.js' ), true );
 		wp_set_script_translations( self::SHELL, 'ar-vr-3d-model-try-on' );
 		wp_register_style( self::SHELL, ATLAS_AR_PLUGIN_URL . 'admin/css/atlas-ar-shell.css', array( 'wp-components', AR_TRY_ON_Library_Page::HANDLE ), $ver( 'admin/css/atlas-ar-shell.css' ) );
 		wp_register_script( self::HANDLE, ATLAS_AR_PLUGIN_URL . 'admin/js/atlas-ar-dashboard.js', array( self::UI, self::MAP, self::SHELL, AR_TRY_ON_Library_Page::HANDLE ), $ver( 'admin/js/atlas-ar-dashboard.js' ), true );
 		wp_set_script_translations( self::HANDLE, 'ar-vr-3d-model-try-on' );
 		wp_register_style( self::UI, ATLAS_AR_PLUGIN_URL . 'admin/css/atlas-ar-admin.css', array( 'wp-components', AR_TRY_ON_Library_Page::HANDLE ), $ver( 'admin/css/atlas-ar-admin.css' ) );
+	}
+
+	/**
+	 * AR-208: the menu icon moves on mouse-over on every admin page, so its small script (no
+	 * dependencies, in the footer) loads for the users who have the AtlasAR menu.
+	 */
+	public static function enqueue_cube() {
+		if ( ! is_network_admin() && current_user_can( 'manage_options' ) ) {
+			wp_enqueue_script( self::CUBE );
+		}
 	}
 
 	public static function enqueue_page( $hook ) {

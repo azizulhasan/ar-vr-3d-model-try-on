@@ -70,6 +70,7 @@ final class AR_TRY_ON_Lib_AtlasAiDev {
         // `audience` (free | pro | all) is matched against whether AtlasAR Pro is active.
         // AtlasAR's own class (not the library's shared Promotions, which another plugin may load first).
         $this->promotion = new AR_TRY_ON_Promotions( $this->client );
+        // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Text notices only (JSON), read by the server for administrators; no script, style or picture is loaded from there. Disclosed in the readme.
         $this->promotion->set_source( 'https://raw.githubusercontent.com/atlasaidev/plugins/main/ar-vr-3d-model-try-on-promotions.json' );
         $this->promotion->init();
         add_filter( $this->client->getSlug() . '_promo_audience', array( __CLASS__, 'promo_audience' ) );
@@ -142,126 +143,76 @@ final class AR_TRY_ON_Lib_AtlasAiDev {
 
         $projectSlug = $this->client->getSlug();
         add_filter( $projectSlug . '_what_tracked', array( $this, 'data_we_collect' ), 10, 1 );
-        add_filter(
-            "AtlasAiDev_{$projectSlug}_Support_Ticket_Recipient_Email",
-            function () {
-                return 'contact.atlasaidev@gmail.com';
-            },
-            10
-        );
-        add_filter(
-            "AtlasAiDev_{$projectSlug}_Support_Ticket_Email_Template",
-            array(
-                $this,
-                'supportTicketTemplate',
-            ),
-            10
-        );
-        add_filter(
-            "AtlasAiDev_{$projectSlug}_Support_Request_Ajax_Success_Response",
-            array(
-                $this,
-                'supportResponse',
-            ),
-            10
-        );
-        add_filter(
-            "AtlasAiDev_{$projectSlug}_Support_Request_Ajax_Error_Response",
-            array(
-                $this,
-                'supportErrorResponse',
-            ),
-            10
-        );
-        add_filter(
-            "AtlasAiDev_{$projectSlug}_Support_Page_URL",
-            function () {
-                return 'https://atlasaidev.com/contact-us/';
-            },
-            10
-        );
+        // AR-204: AtlasAR's own notice and deactivation form, so what they say and send is right also
+        // when another AtlasAiDev plugin's copy of the library is the one that runs.
+        $this->insights->hide_notice();
         $this->insights->init();
+        add_action( 'admin_notices', array( $this, 'usage_data_notice' ) );
+        AR_TRY_ON_Deactivation::init( $this->insights );
     }
 
     /**
-     * Generate Support Ticket Email Template
-     *
-     * @return string
+     * AR-204: asks once whether usage data may be sent, and says exactly what (guideline 7).
+     * Same pages, buttons and saved answer as the library's notice it replaces.
      */
-    public function supportTicketTemplate() {
-        /** @noinspection HtmlUnknownTarget */
-        $template  = sprintf( '<div style="margin: 10px auto;"><p>Website : <a href="__WEBSITE__">__WEBSITE__</a><br>Plugin : %s (v%s)</p></div>', $this->client->getName(), $this->client->getProjectVersion() );
-        $template .= '<div style="margin: 10px auto;"><hr></div>';
-        $template .= '<div style="margin: 10px auto;"><h3>__SUBJECT__</h3></div>';
-        $template .= '<div style="margin: 10px auto;">__MESSAGE__</div>';
-        $template .= '<div style="margin: 10px auto;"><hr></div>';
-        $template .= sprintf(
-            '<div style="margin: 50px auto 10px auto;"><p style="font-size: 12px;color: #009688">%s</p></div>',
-            'Message Processed With AtlasAiDev Service Library (v.' . $this->client->getClientVersion() . ')'
-        );
-
-        return $template;
+    public function usage_data_notice() {
+        $slug = $this->client->getSlug();
+        if ( ! current_user_can( 'manage_options' ) || $this->insights->__is_local_server()
+            || $this->is_tracking_allowed() || 'hide' === get_option( $slug . '_tracking_notice', 'no' ) ) {
+            return;
+        }
+        global $pagenow;
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only reads which admin page this is.
+        $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+        if ( ! ( in_array( $pagenow, array( 'index.php', 'plugins.php' ), true ) && '' === $page ) && $slug !== $page ) {
+            return;
+        }
+        ?>
+        <div class="notice notice-info">
+            <p><?php esc_html_e( 'Help improve AtlasAR: may it send usage data to AtlasAiDev once a week? It includes your name and email address.', 'ar-vr-3d-model-try-on' ); ?></p>
+            <details>
+                <summary><?php esc_html_e( 'What is sent', 'ar-vr-3d-model-try-on' ); ?></summary>
+                <ul class="ul-disc">
+                    <?php foreach ( self::usage_data() as $item ) : ?>
+                        <li><?php echo esc_html( $item ); ?></li>
+                    <?php endforeach; ?>
+                </ul>
+                <p><?php esc_html_e( 'Never your products, files or visitors. You can change this any time in AtlasAR under Settings.', 'ar-vr-3d-model-try-on' ); ?>
+                    <a href="https://atlasaidev.com/privacy-policy/" target="_blank" rel="noopener"><?php esc_html_e( 'Privacy policy', 'ar-vr-3d-model-try-on' ); ?></a></p>
+            </details>
+            <p>
+                <a href="<?php echo esc_url( $this->insights->get_opt_out_url() ); ?>" class="button"><?php esc_html_e( 'No thanks', 'ar-vr-3d-model-try-on' ); ?></a>
+                <a href="<?php echo esc_url( $this->insights->get_opt_in_url() ); ?>" class="button"><?php esc_html_e( 'Allow', 'ar-vr-3d-model-try-on' ); ?></a>
+            </p>
+        </div>
+        <?php
     }
 
     /**
-     * Generate Support Ticket Ajax Response
+     * What the weekly usage data holds: Insights::get_tracking_data(), in words. Keep the two, the
+     * help texts in the setup and Settings, and the readme (External services) the same.
      *
-     * @return string
+     * @return string[]
      */
-    public function supportResponse() {
-        $response        = '';
-        $response       .= sprintf( '<h3>%s</h3>', esc_html__( 'Thank you -- Support Ticket Submitted.', 'ar-vr-3d-model-try-on' ) );
-        $ticketSubmitted = esc_html__( 'Your ticket has been successfully submitted.', 'ar-vr-3d-model-try-on' );
-        $twenty4Hours    = sprintf( '<strong>%s</strong>', esc_html__( '24 hours', 'ar-vr-3d-model-try-on' ) );
-        /* translators: %s: Approx. time to response after ticket submission. */
-        $notification = sprintf( esc_html__( 'You will receive an email notification from "contact.atlasaidev@gmail.com" in your inbox within %s.', 'ar-vr-3d-model-try-on' ), $twenty4Hours );
-        $followUp     = esc_html__( 'Please Follow the email and AtlasAiDev Support Team will get back with you shortly.', 'ar-vr-3d-model-try-on' );
-        $response    .= sprintf( '<p>%s %s %s</p>', $ticketSubmitted, $notification, $followUp );
-        $docLink      = sprintf( '<a class="button button-primary" href="https://atlasaidev.helpscoutdocs.com/" target="_blank"><span class="dashicons dashicons-media-document" aria-hidden="true"></span> %s</a>', esc_html__( 'Documentation', 'ar-vr-3d-model-try-on' ) );
-        $vidLink      = sprintf( '<a class="button button-primary" href="https://www.youtube.com/@atlasaidev" target="_blank"><span class="dashicons dashicons-video-alt3" aria-hidden="true"></span> %s</a>', esc_html__( 'Video Tutorials', 'ar-vr-3d-model-try-on' ) );
-        $response    .= sprintf( '<p>%s %s</p>', $docLink, $vidLink );
-        $response    .= '<br><br><br>';
-        $toc          = sprintf( '<a href="https://atlasaidev.com/terms-and-conditions/" target="_blank">%s</a>', esc_html__( 'Terms & Conditions', 'ar-vr-3d-model-try-on' ) );
-        $pp           = sprintf( '<a href="https://atlasaidev.com/privacy-policy/" target="_blank">%s</a>', esc_html__( 'Privacy Policy', 'ar-vr-3d-model-try-on' ) );
-        /* translators: 1: Link to the Trams And Condition Page, 2: Link to the Privacy Policy Page */
-        $policy    = sprintf( esc_html__( 'Please read our %1$s and %2$s', 'ar-vr-3d-model-try-on' ), $toc, $pp );
-        $response .= sprintf( '<p style="font-size: 12px;">%s</p>', $policy );
-
-        return $response;
-    }
-
-    /**
-     * Set Error Response Message For Support Ticket Request
-     *
-     * @return string
-     */
-    public function supportErrorResponse() {
-        return sprintf(
-            '<div class="mui-error"><p>%s</p><p>%s</p><br><br><p style="font-size: 12px;">%s</p></div>',
-            esc_html__( 'Something Went Wrong. Please Try The Support Ticket Form On Our Website.', 'ar-vr-3d-model-try-on' ),
-            sprintf( '<a class="button button-primary" href="https://atlasaidev.com/contact-us/" target="_blank">%s</a>', esc_html__( 'Get Support', 'ar-vr-3d-model-try-on' ) ),
-            esc_html__( 'Support Ticket form will open in new tab in 5 seconds.', 'ar-vr-3d-model-try-on' )
+    public static function usage_data() {
+        return array(
+            __( 'This site’s name, address and language', 'ar-vr-3d-model-try-on' ),
+            __( 'The administrator’s name and email addresses', 'ar-vr-3d-model-try-on' ),
+            __( 'The site’s public IP address, looked up at icanhazip.com', 'ar-vr-3d-model-try-on' ),
+            __( 'WordPress, PHP, database and server versions and settings', 'ar-vr-3d-model-try-on' ),
+            __( 'The list of installed plugins (active and inactive) and the theme', 'ar-vr-3d-model-try-on' ),
         );
     }
 
     /**
      * Set Data Collection description for the tracker
      *
-     * @param $data
+     * @param array $data the library's own line; the list below says it all
      *
      * @return array
      */
     public function data_we_collect( $data ) {
-        $data = array_merge(
-            $data,
-            array(
-                esc_html__( 'Site name, language and url.', 'ar-vr-3d-model-try-on' ),
-                esc_html__( 'Number of active and inactive plugins.', 'ar-vr-3d-model-try-on' ),
-                esc_html__( 'Your name and email address.', 'ar-vr-3d-model-try-on' ),
-            )
-        );
-
-        return $data;
+        return array_map( 'esc_html', self::usage_data() );
     }
 
     /**

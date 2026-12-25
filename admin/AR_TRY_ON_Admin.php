@@ -57,7 +57,8 @@ class AR_TRY_ON_Admin {
 		$this->plugin_name = $plugin_name;
 		$this->version     = $version;
 
-		add_action( 'wp_ajax_atlas_plugins_refresh', array( $this, 'ajax_refresh_plugins' ) );
+		// Our own name: our other plugins answer 'atlas_plugins_refresh', and only the first answer counts.
+		add_action( 'wp_ajax_atlas_ar_plugins_refresh', array( $this, 'ajax_refresh_plugins' ) );
 	}
 
 
@@ -144,7 +145,7 @@ class AR_TRY_ON_Admin {
 			'manage_options',
 			'ar-vr-3d-model-try-on',
 			array( $this, "ar_try_on_settings" ),
-			ATLAS_AR_PLUGIN_URL . 'admin/images/ar-try-on-logo-resized-30x34.png',
+			self::menu_icon(),
 			'80.5'
 		);
 
@@ -196,11 +197,19 @@ class AR_TRY_ON_Admin {
 	}
 
 	/**
-	 * AR-138: the menu icon is a 30 × 34 image: fit it in WordPress's 20 px icon slot, so it sits
-	 * on the same line as the other menu icons (every admin page shows the menu).
+	 * AR-206: the AtlasAR cube for the WordPress menu. One colour in three shades: WordPress repaints
+	 * every "fill" of an SVG menu icon in the user's colour scheme and leaves "fill-opacity" alone
+	 * (a "stroke" would keep its own colour, so the floor ring is a filled shape).
+	 *
+	 * @return string data URI
 	 */
-	public static function menu_icon_style() {
-		wp_add_inline_style( 'admin-menu', '#adminmenu .toplevel_page_ar-vr-3d-model-try-on .wp-menu-image img{width:20px;height:20px;padding:7px 0 0;object-fit:contain;opacity:1}' );
+	public static function menu_icon() {
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="4 5 24 24">'
+			. '<path fill="#a7aaad" fill-opacity=".75" d="M4.7 23.6a11.3 4 0 0 0 22.6 0h-1.7a9.6 2.4 0 0 1-19.2 0z"/>'
+			. '<path fill="#a7aaad" d="M16 6.5l7 4-7 4-7-4z"/>'
+			. '<path fill="#a7aaad" fill-opacity=".7" d="M9 10.5l7 4v8.2l-7-4z"/>'
+			. '<path fill="#a7aaad" fill-opacity=".4" d="M23 10.5l-7 4v8.2l7-4z"/></svg>';
+		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- the format add_menu_page() asks for.
 	}
 
 	/** The dashboard page (also the callback old AtlasAR Pro 3.x registers for this page). */
@@ -272,16 +281,6 @@ class AR_TRY_ON_Admin {
 	}
 
     /**
-     * Remote URL for the plugins.json file.
-     */
-    const ATLAS_PLUGINS_REMOTE_URL = 'https://raw.githubusercontent.com/atlasaidev/plugins/main/plugins.json';
-
-    /**
-     * Transient key for cached remote plugin manifest.
-     */
-    const ATLAS_PLUGINS_TRANSIENT = 'atlas_plugins_remote_data';
-
-    /**
      * Transient key for WP.org plugin info cache.
      */
     const ATLAS_PLUGINS_WPORG_TRANSIENT = 'atlas_plugins_wporg_info_v2';
@@ -292,23 +291,14 @@ class AR_TRY_ON_Admin {
     const ATLAS_PLUGINS_CACHE_TTL = 86400;
 
     /**
-     * Fetch the AtlasAiDev plugin manifest with a 24-hour transient
-     * cache, falling back to a local hardcoded list when the network
-     * call fails or returns invalid data.
+     * Our plugins for the "Plugins" screen. The list ships with the plugin; only ratings and install
+     * counts are read from WordPress.org (get_wporg_info).
      *
-     * This call only fires when an administrator opens the
-     * "Other plugins" admin submenu — never on a normal page load.
-     * The submenu page itself shows a visible notice describing what
-     * is fetched and what is not sent; the call is also disclosed in
-     * the plugin's readme under `== External services ==`
-     * (AR-61 §2.1 + §4.9).
-     *
-     * @since 1.0.0
      * @return array List of plugin objects.
      */
     public static function get_atlas_plugins() {
         // AR-146: our pricing / learn-more links carry UTM tags (the list itself is unchanged).
-        $list = self::fetch_atlas_plugins();
+        $list = self::plugin_list();
         foreach ( $list as $i => $p ) {
             foreach ( array( 'learnMoreUrl', 'proUrl' ) as $k ) {
                 if ( is_array( $p ) && ! empty( $p[ $k ] ) ) {
@@ -320,15 +310,14 @@ class AR_TRY_ON_Admin {
     }
 
     /**
-     * AR-158: our other plugins for the setup wizard's last screen, from the cached catalogue or
-     * the built-in list: never a network request (the wizard runs right after activation).
+     * AR-158: our other plugins for the setup wizard's last screen, from the built-in
+     * list: never a network request (the wizard runs right after activation).
      *
      * @param string[] $slugs which plugins, in this order
      * @return array[] { slug, name, description, url, status: active|installed|none, action }
      */
     public static function suggested_plugins( array $slugs ) {
-        $cached = get_transient( self::ATLAS_PLUGINS_TRANSIENT );
-        $list   = is_array( $cached ) && ! empty( $cached ) ? $cached : self::get_fallback_plugins();
+        $list = self::plugin_list();
         if ( ! function_exists( 'get_plugins' ) ) {
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
@@ -361,41 +350,30 @@ class AR_TRY_ON_Admin {
         return $out;
     }
 
-    private static function fetch_atlas_plugins() {
-        $cached = get_transient( self::ATLAS_PLUGINS_TRANSIENT );
-        if ( false !== $cached && is_array( $cached ) ) {
-            return $cached;
-        }
-
-        $response = wp_remote_get( self::ATLAS_PLUGINS_REMOTE_URL, array(
-            'timeout' => 10,
-            'headers' => array( 'Accept' => 'application/json' ),
-        ) );
-
-        if ( ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) ) {
-            $body = wp_remote_retrieve_body( $response );
-            $data = json_decode( $body, true );
-            if ( is_array( $data ) && ! empty( $data ) ) {
-                set_transient( self::ATLAS_PLUGINS_TRANSIENT, $data, self::ATLAS_PLUGINS_CACHE_TTL );
-                return $data;
-            }
-        }
-
-        return self::get_fallback_plugins();
+    /**
+     * The icon of one of our plugins, from this plugin's own folder: the browser loads no picture
+     * from another server.
+     *
+     * @param string $slug plugin slug
+     * @return string URL, empty when we ship no icon for it (the card then shows none)
+     */
+    private static function plugin_icon( $slug ) {
+        $file = 'admin/images/plugins/' . sanitize_key( $slug ) . '.webp';
+        return is_file( ATLAS_AR_PLUGIN_PATH . $file ) ? ATLAS_AR_PLUGIN_URL . $file : '';
     }
 
     /**
-     * Hardcoded fallback plugin data in case remote fetch fails.
+     * The list itself. Texts stay true between releases: no beta or sale wording here.
      *
      * @return array
      */
-    private static function get_fallback_plugins() {
+    private static function plugin_list() {
         return array(
             array(
                 'name'          => 'Text To Speech TTS – AtlasVoice',
                 'slug'          => 'text-to-audio',
                 'basename'      => 'text-to-audio/text-to-audio.php',
-                'icon'          => 'https://ps.w.org/text-to-audio/assets/icon-256x256.gif',
+                'icon'          => self::plugin_icon( 'text-to-audio' ),
                 'learnMoreUrl'  => 'https://atlasaidev.com/plugins/text-to-speech-pro/pricing/',
                 'proBasenames'  => array(
                     'text-to-speech-pro/text-to-audio-pro.php',
@@ -408,23 +386,22 @@ class AR_TRY_ON_Admin {
                 'isNew'         => false,
                 'complementary' => array('ai-workflow-automation-ai-agent-hub', 'smart-local-ai'),
                 'priority'      => 1,
-                'description'   => 'The most user-friendly Text-to-Speech accessibility plugin for WordPress. Automatically adds an audio player with no API required.',
+                'description'   => 'Turn any post, page or WooCommerce product into audio. Free uses each visitor\'s browser voice; Pro adds AtlasVoice\'s own AI voice plus Google Cloud, OpenAI & ElevenLabs voices with your own API key.',
                 'features'      => array(
-                    'Unlimited text-to-speech conversion',
-                    '80+ languages, 20-300+ voices',
-                    'Customizable player design',
-                    'Shortcode support with flexible attributes',
-                    'Custom Post Type & ACF compatibility',
-                    'No external API required (browser SpeechSynthesis)',
-                    'Multilingual support (WPML, GTranslate)',
-                    'Analytics & engagement tracking',
+                    'Free browser voices — no API key, no account',
+                    'AtlasVoice AI voice included with Pro, saved as an MP3',
+                    'Google Cloud, OpenAI & ElevenLabs voices with your own API key (Pro)',
+                    'Pronunciation rules, including numbers like 5k → 5 thousand',
+                    'WPML, Polylang, GTranslate & TranslatePress multilingual support',
+                    'Customizable players, shortcode & block, any post type, WooCommerce & ACF',
+                    'Listening analytics & Bulk MP3 with Google Cloud Storage backup (Pro)',
                 ),
             ),
             array(
                 'name'          => '3D Model Viewer – AtlasAR',
                 'slug'          => 'ar-vr-3d-model-try-on',
                 'basename'      => 'ar-vr-3d-model-try-on/ar-vr-3d-model-try-on.php',
-                'icon'          => 'https://ps.w.org/ar-vr-3d-model-try-on/assets/icon-256x256.gif',
+                'icon'          => self::plugin_icon( 'ar-vr-3d-model-try-on' ),
                 'learnMoreUrl'  => 'https://wpaugmentedreality.com/pricing/',
                 'proBasenames'  => array(
                     'ar-vr-3d-model-try-on-pro/ar-vr-3d-model-try-on-premium.php',
@@ -435,47 +412,55 @@ class AR_TRY_ON_Admin {
                 'isNew'         => false,
                 'complementary' => array('text-to-audio', 'smart-local-ai'),
                 'priority'      => 2,
-                'description'   => 'Display interactive 3D models and augmented reality on your WordPress & WooCommerce site for enhanced product visualization.',
+                'description'   => 'The most feature-rich free 3D viewer & AR plugin for WordPress and WooCommerce. Unlimited 3D model uploads, native iOS & Android AR — no app downloads needed.',
                 'features'      => array(
-                    'Interactive 3D model display',
-                    'Augmented Reality (AR) support',
-                    'WordPress & WooCommerce integration',
-                    'Mobile-optimized viewing',
-                    'Customizable display options',
-                    'Reduces return rates with realistic visualization',
-                    'Easy product page embedding',
+                    'Unlimited 3D model uploads (GLB, GLTF, USDZ)',
+                    'Native iOS & Android AR — no app required',
+                    'AtlasTryOn — virtual try-on for glasses & caps (webcam, no app)',
+                    'WooCommerce integration with per-variation 3D models',
+                    'AI 3D model generation with your own key: Meshy AI, Tripo3D, Claude, ChatGPT or Gemini (Pro)',
+                    'Fast pages — the 3D viewer loads only when a shopper opens a model',
+                    'QR code for desktop-to-mobile AR handoff',
+                    'Gutenberg block, Elementor & all page builders',
+                    '3D depth-occluded try-on overlay & multi-face detection (Pro)',
+                    'HD watermark-free try-on snapshots & live calibration panel (Pro)',
+                    'Dimensions, hotspots & product configurators (Pro)',
+                    'Auto compression — reduce file size up to 70% (Pro)',
                 ),
             ),
             array(
                 'name'          => 'MCP Server for WordPress – AtlasMCP',
                 'slug'          => 'ai-workflow-automation-ai-agent-hub',
                 'basename'      => 'ai-workflow-automation-ai-agent-hub/ai-workflow-automation-ai-agent-hub.php',
-                'icon'          => 'https://ps.w.org/ai-workflow-automation-ai-agent-hub/assets/icon-256x256.gif',
+                'icon'          => self::plugin_icon( 'ai-workflow-automation-ai-agent-hub' ),
                 'learnMoreUrl'  => 'https://wpatlasmcp.com/',
                 'proBasenames'  => array(
                     'ai-workflow-automation-ai-agent-hub-pro/ai-workflow-automation-ai-agent-hub-pro.php',
                 ),
-                'proUrl'        => 'https://atlasaidev.com/ai-agent-hub-pro/',
+                'proUrl'        => 'https://wpatlasmcp.com/pricing/',
                 'configureSlug' => 'ai-workflow-automation-ai-agent-hub',
                 'isNew'         => false,
                 'complementary' => array('text-to-audio', 'smart-local-ai'),
                 'priority'      => 1,
-                'description'   => 'Connect Claude, ChatGPT and other AI assistants to your WordPress site through MCP, with 70+ abilities for posts, media, WooCommerce and more.',
+                'description'   => 'Turn WordPress into a secure MCP server for Claude, ChatGPT, Gemini and Cursor. Connect an AI app in a few clicks, decide what each app may do, and give it unlimited abilities — including WooCommerce — with OAuth 2.1 and a full audit trail.',
                 'features'      => array(
-                    '70+ abilities across 9 modules',
-                    'Built-in MCP Server (JSON-RPC 2.0)',
-                    'JWT authentication',
-                    'Drag-and-drop workflow builder',
-                    'Multi-provider AI support (OpenAI, Gemini, Claude)',
-                    'WooCommerce AI Store Manager',
-                    'Post editor AI integration',
+                    'Connect Claude, ChatGPT, Cursor, VS Code or Claude Code from the dashboard — no tokens to copy',
+                    'Connections screen — see, pause or remove every AI app and access token',
+                    'Read-only or full access per AI app, plus per-role access control',
+                    'OAuth 2.1 with PKCE and an audit trail of every AI action',
+                    'Unlimited abilities — any plugin\'s Abilities API tools are picked up automatically',
+                    'WooCommerce AI Store Manager (24 tools) plus read-only WooCommerce REST tools',
+                    'Shop with AI — customers shop your store with their own AI app (Pro)',
+                    'AI in the block editor — excerpts, featured images, summaries, titles & alt text',
+                    'Multi-provider AI (OpenAI, Gemini, Claude) and a workflow builder',
+                    'Connection health check and a one-click Versions rollback',
                 ),
             ),
             array(
                 'name'          => 'Smart Local AI – AtlasAI',
                 'slug'          => 'smart-local-ai',
                 'basename'      => 'smart-local-ai/smart-local-ai.php',
-                'icon'          => 'https://ps.w.org/smart-local-ai/assets/icon-256x256.png',
+                'icon'          => self::plugin_icon( 'smart-local-ai' ),
                 'learnMoreUrl'  => 'https://atlasaidev.com/smart-local-ai-pro/',
                 'proBasenames'  => array(
                     'smart-local-ai-pro/smart-local-ai-pro.php',
@@ -485,16 +470,16 @@ class AR_TRY_ON_Admin {
                 'isNew'         => true,
                 'complementary' => array('ai-workflow-automation-ai-agent-hub', 'text-to-audio'),
                 'priority'      => 1,
-                'description'   => 'Browser-based private AI tools for WordPress. Semantic related posts, personalized recommendations, and automatic alt text generation — all running on-device with zero cloud costs.',
+                'description'   => 'Browser-based AI that runs 100% on-device. Semantic related posts, Netflix-style personalized recommendations, and automatic alt text — zero API costs, fully GDPR compliant.',
                 'features'      => array(
-                    'RelevantFlow: Semantic content recommendations',
-                    'PersonaFlow: Personalized recommendations based on visitor behavior',
-                    'AltGenius: Automatic alt text generation for images',
-                    'Zero cost — no API keys or subscriptions needed',
-                    'Privacy by architecture — all AI runs in-browser',
+                    'RelevantFlow — AI-powered semantic related posts',
+                    'PersonaFlow — personalized recommendations (30 signals)',
+                    'AltGenius — automatic image alt text generation',
+                    'Zero cost — no API keys, no subscriptions, no limits',
+                    '100% privacy — all AI runs in the visitor\'s browser',
+                    'WooCommerce product recommendations',
+                    'Works with any post type & custom post types',
                     'WebGPU + WASM hardware-accelerated inference',
-                    'Works with any post type including WooCommerce products',
-                    'GDPR compliant — no external data transmission',
                 ),
             ),
         );
@@ -675,9 +660,7 @@ class AR_TRY_ON_Admin {
     /**
      * AJAX handler to refresh plugin metadata.
      *
-     * Clears both transients and re-fetches:
-     *   - the AtlasAiDev plugin manifest (raw.githubusercontent.com),
-     *   - the WP.org info cache (api.wordpress.org).
+     * Clears the cached WordPress.org info (ratings, installs) and reads it again.
      */
     public function ajax_refresh_plugins() {
         check_ajax_referer('atlas_plugins_refresh', 'nonce');
@@ -686,7 +669,6 @@ class AR_TRY_ON_Admin {
             wp_send_json_error('Unauthorized', 403);
         }
 
-        delete_transient(self::ATLAS_PLUGINS_TRANSIENT);
         delete_transient(self::ATLAS_PLUGINS_WPORG_TRANSIENT);
         $plugins    = self::get_atlas_plugins();
         $wporg_info = self::get_wporg_info($plugins);
@@ -703,9 +685,8 @@ class AR_TRY_ON_Admin {
      * Renders a visible disclosure block at the top of the page
      * (AR-61 §2.1 / §4.9), followed by the React mount point that the
      * cross-promo JS hydrates with the "You're using …" header and
-     * the plugin grid. Visiting this page triggers the cached fetch
-     * in {@see self::get_atlas_plugins()} which contacts
-     * raw.githubusercontent.com for the AtlasAiDev plugin manifest;
+     * the plugin grid. Visiting this page reads the plugins' ratings and
+     * install counts from api.wordpress.org (cached for a day);
      * no site or user data is sent in that request.
      *
      * Important: the disclosure deliberately does NOT use the
@@ -722,7 +703,7 @@ class AR_TRY_ON_Admin {
         echo '<div class="wrap">';
         echo '<div class="atlas-cross-promo-disclosure" style="background:#fff;border:1px solid #c3c4c7;border-left:4px solid #2271b1;padding:12px 16px;margin:16px 20px 16px 0;max-width:1200px;border-radius:4px;">';
         echo '<p style="margin:0;font-size:13px;line-height:1.5;color:#1d2327;">';
-        echo esc_html__( 'Heads up: this page fetches the latest AtlasAiDev plugin list from a public GitHub file. No site or user data is sent — see "External services" in the readme for details.', 'ar-vr-3d-model-try-on' );
+        echo esc_html__( 'Heads up: this page reads the ratings and install counts of our plugins from WordPress.org. No site or user data is sent — see "External services" in the readme for details.', 'ar-vr-3d-model-try-on' );
         echo ' <a href="' . esc_url( $readme_url ) . '" target="_blank" rel="noopener noreferrer">';
         echo esc_html__( 'View readme', 'ar-vr-3d-model-try-on' );
         echo '</a>';

@@ -132,9 +132,9 @@
 			// One pane, four groups (no tabs).
 			sections: [
 				{ id: '', label: '' },
+				{ id: 'tracker', label: __('Face tracker', 'ar-vr-3d-model-try-on') },
 				{ id: 'types', label: __('Product types', 'ar-vr-3d-model-try-on') },
-				{ id: 'shown', label: __('What shoppers see', 'ar-vr-3d-model-try-on') },
-				{ id: 'files', label: __('Face-tracking files', 'ar-vr-3d-model-try-on') }
+				{ id: 'shown', label: __('What shoppers see', 'ar-vr-3d-model-try-on') }
 			]
 		},
 		{
@@ -581,15 +581,12 @@
 			en: 'photo snapshot picture save download selfie'
 		},
 		{
-			id: 'tryon.tracker', screen: 'tryon', section: 'files', control: 'radio', hideLabel: true,
-			label: __('Load the face-tracking files', 'ar-vr-3d-model-try-on'),
-			options: [
-				{ value: 'cdn', label: __('From the public CDN (default) — jsDelivr and Google; listed under External services in the readme', 'ar-vr-3d-model-try-on') },
-				{ value: 'self', label: __('From this site — downloaded once into your uploads folder; no third-party request', 'ar-vr-3d-model-try-on') }
-			],
+			// AR-196: a download, not a saved value: the Try-on screen draws it, the search finds it.
+			id: 'tryon.tracker', screen: 'tryon', section: 'tracker', control: 'custom',
+			label: __('Face tracker', 'ar-vr-3d-model-try-on'),
 			/* translators: search words for this setting, comma separated. */
-			keywords: __('face tracking files, CDN, download, this site', 'ar-vr-3d-model-try-on'),
-			en: 'face tracking files tracker cdn jsdelivr google self host download local mediapipe'
+			keywords: __('face tracker, face tracking files, download, CDN', 'ar-vr-3d-model-try-on'),
+			en: 'face tracker face tracking files download cdn jsdelivr google self host local mediapipe'
 		},
 		/* Settings › General */
 		{
@@ -634,7 +631,7 @@
 		{
 			id: 'general.telemetry', screen: 'settings', tab: 'privacy', control: 'toggle',
 			label: __('Share usage data with AtlasAiDev to help improve AtlasAR', 'ar-vr-3d-model-try-on'),
-			help: __('Off unless you turn it on. Sent once a week: this site’s address and name, the admin’s name and email, the IP address, WordPress, PHP and server versions, active plugins and the theme. Never your products, files or visitors.', 'ar-vr-3d-model-try-on'),
+			help: __('Off unless you turn it on. Sent once a week: this site’s address, name and language, the administrator’s name and email addresses, the site’s public IP address (looked up at icanhazip.com), WordPress, PHP, database and server details, the list of installed plugins and the theme. Never your products, files or visitors.', 'ar-vr-3d-model-try-on'),
 			/* translators: search words for this setting, comma separated. */
 			keywords: __('usage data, telemetry, share', 'ar-vr-3d-model-try-on'),
 			en: 'usage data telemetry share tracking improve'
