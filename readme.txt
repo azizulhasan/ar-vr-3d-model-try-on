@@ -245,7 +245,7 @@ Please report them through the [Patchstack Vulnerability Disclosure Program](htt
 * Improvement: Try-on starts faster with the tracker on your own site: it is sent compressed (about 7 MB instead of 15 MB) and the browser keeps it for the next visit.
 * Improvement: The Integrations screen explains how to make 3D models with your own Meshy AI, Tripo3D, Claude, ChatGPT or Gemini account in AtlasAR Pro.
 * Improvement: The icons of our other plugins on the More plugins screen now ship with AtlasAR.
-* Improvement: The AtlasAR cube logo is now in the dashboard, the product panel, the setup wizard and the WordPress menu, where it follows your admin colour scheme.
+* Improvement: The AtlasAR cube logo is now in the dashboard, the product panel, the setup wizard and the WordPress menu, where it follows your admin colour scheme. The cube turns once when an AtlasAR page opens or when you point at it, and stays still if your device is set to less motion.
 * Improvement: A new form when you deactivate the plugin. "Skip and deactivate" sends nothing. Your name, email and site address are sent only if you tick a box, and the form says what is sent. The usage data question now lists everything it includes.
 * Fix: The 3D buttons on product cards and the dashboard no longer stop with an error on WordPress 5.7 and 5.8.
 * Fix: On phones, the products list in the AtlasAR dashboard fits the screen; the page no longer slides sideways.
