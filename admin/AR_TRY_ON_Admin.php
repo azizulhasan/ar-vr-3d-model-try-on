@@ -145,7 +145,7 @@ class AR_TRY_ON_Admin {
 			'manage_options',
 			'ar-vr-3d-model-try-on',
 			array( $this, "ar_try_on_settings" ),
-			ATLAS_AR_PLUGIN_URL . 'admin/images/ar-try-on-logo-resized-30x34.png',
+			self::menu_icon(),
 			'80.5'
 		);
 
@@ -197,11 +197,19 @@ class AR_TRY_ON_Admin {
 	}
 
 	/**
-	 * AR-138: the menu icon is a 30 × 34 image: fit it in WordPress's 20 px icon slot, so it sits
-	 * on the same line as the other menu icons (every admin page shows the menu).
+	 * AR-206: the AtlasAR cube for the WordPress menu. One colour in three shades: WordPress repaints
+	 * every "fill" of an SVG menu icon in the user's colour scheme and leaves "fill-opacity" alone
+	 * (a "stroke" would keep its own colour, so the floor ring is a filled shape).
+	 *
+	 * @return string data URI
 	 */
-	public static function menu_icon_style() {
-		wp_add_inline_style( 'admin-menu', '#adminmenu .toplevel_page_ar-vr-3d-model-try-on .wp-menu-image img{width:20px;height:20px;padding:7px 0 0;object-fit:contain;opacity:1}' );
+	public static function menu_icon() {
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="4 5 24 24">'
+			. '<path fill="#a7aaad" fill-opacity=".75" d="M4.7 23.6a11.3 4 0 0 0 22.6 0h-1.7a9.6 2.4 0 0 1-19.2 0z"/>'
+			. '<path fill="#a7aaad" d="M16 6.5l7 4-7 4-7-4z"/>'
+			. '<path fill="#a7aaad" fill-opacity=".7" d="M9 10.5l7 4v8.2l-7-4z"/>'
+			. '<path fill="#a7aaad" fill-opacity=".4" d="M23 10.5l-7 4v8.2l7-4z"/></svg>';
+		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- the format add_menu_page() asks for.
 	}
 
 	/** The dashboard page (also the callback old AtlasAR Pro 3.x registers for this page). */

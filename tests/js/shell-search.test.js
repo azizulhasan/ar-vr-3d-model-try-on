@@ -148,6 +148,17 @@ test('ranking: label first, English fallback, word starts, every word must match
 	assert.equal(UI.search.find(index, 'xyzzy').total, 0);
 });
 
+test('AR-207: no dashboard table can push the page wide: stacked rows, its own scroll box, or a dialog', () => {
+	const js = fs.readFileSync(path.join(root, 'admin/js/atlas-ar-dashboard.js'), 'utf8');
+	const css = fs.readFileSync(path.join(root, 'admin/css/atlas-ar-admin.css'), 'utf8');
+	const tables = js.match(/^.*el\('table'.*$/gm);
+	assert.equal(tables.length, 3);
+	tables.forEach((line) => assert.match(line, /atlas-ar-products-table|atlas-ar-table-scroll|atlas-ar-bulk-table/));
+	assert.equal((js.match(/'data-label'/g) || []).length, 3);
+	assert.match(css, /\.atlas-ar-table-scroll\{overflow-x:auto\}/);
+	assert.match(css, /\.atlas-ar-products-table tr\{display:grid/);
+});
+
 test('limits and the empty query: screens in menu order, at most 3 actions', () => {
 	const UI = load();
 	const index = indexFor(UI);

@@ -631,7 +631,7 @@
 		{
 			id: 'general.telemetry', screen: 'settings', tab: 'privacy', control: 'toggle',
 			label: __('Share usage data with AtlasAiDev to help improve AtlasAR', 'ar-vr-3d-model-try-on'),
-			help: __('Off unless you turn it on. Sent once a week: this site’s address and name, the admin’s name and email, the IP address, WordPress, PHP and server versions, active plugins and the theme. Never your products, files or visitors.', 'ar-vr-3d-model-try-on'),
+			help: __('Off unless you turn it on. Sent once a week: this site’s address, name and language, the administrator’s name and email addresses, the site’s public IP address (looked up at icanhazip.com), WordPress, PHP, database and server details, the list of installed plugins and the theme. Never your products, files or visitors.', 'ar-vr-3d-model-try-on'),
 			/* translators: search words for this setting, comma separated. */
 			keywords: __('usage data, telemetry, share', 'ar-vr-3d-model-try-on'),
 			en: 'usage data telemetry share tracking improve'

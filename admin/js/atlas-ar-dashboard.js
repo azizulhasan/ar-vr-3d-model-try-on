@@ -261,7 +261,7 @@
 					? (search || filter !== 'all'
 							? el(UI.Empty, { text: __('No products match.', 'ar-vr-3d-model-try-on'), action: { label: __('Show all products', 'ar-vr-3d-model-try-on'), onClick: function () { setSearch(''); setFilter('all'); setPage(1); } } })
 							: el(UI.Empty, { text: __('No products yet. Add a product, then give it a 3D model here.', 'ar-vr-3d-model-try-on') }))
-					: el('table', { className: 'widefat striped atlas-ar-table' },
+					: el('table', { className: 'widefat striped atlas-ar-table atlas-ar-products-table' },
 						el('thead', null, el('tr', null,
 							el('th', { scope: 'col' }, __('Product', 'ar-vr-3d-model-try-on')), el('th', { scope: 'col' }, __('Model', 'ar-vr-3d-model-try-on')),
 							el('th', { scope: 'col' }, __('AR', 'ar-vr-3d-model-try-on')), el('th', { scope: 'col' }, __('Try-on', 'ar-vr-3d-model-try-on')), el('th', { scope: 'col' }, el('span', { className: 'screen-reader-text' }, __('Action', 'ar-vr-3d-model-try-on'))))),
@@ -269,9 +269,10 @@
 							var m = i.model;
 							return el('tr', { key: i.id },
 								el('td', null, el('a', { href: i.edit_url, className: 'atlas-ar-product-name' }, i.thumb ? el('img', { src: i.thumb, alt: '', width: 36, height: 36 }) : null, i.title || '#' + i.id), i.status !== 'publish' ? el('span', { className: 'atlas-ar-muted' }, ' — ' + i.status) : null),
-								el('td', null, m ? el(Fragment, null, m.file || m.name, el('span', { className: 'atlas-ar-muted' }, ' · ' + UI.size(m.size)), m.large ? el('span', { className: 'atlas-ar-badge atlas-ar-badge--warn' }, __('Large file', 'ar-vr-3d-model-try-on')) : null) : el('span', { className: 'atlas-ar-muted' }, __('No 3D model', 'ar-vr-3d-model-try-on'))),
-								el('td', null, m ? (m.usdz ? __('Ready', 'ar-vr-3d-model-try-on') : __('Ready (Android, WebXR); iPhone from the GLB', 'ar-vr-3d-model-try-on')) : '—'),
-								el('td', null, i.tryon === 'glasses' ? __('Glasses', 'ar-vr-3d-model-try-on') : i.tryon === 'hat' ? __('Cap', 'ar-vr-3d-model-try-on') : '—'),
+								// AR-207: on phones each row is a block and data-label names the value.
+								el('td', { 'data-label': __('Model', 'ar-vr-3d-model-try-on') }, m ? el(Fragment, null, m.file || m.name, el('span', { className: 'atlas-ar-muted' }, ' · ' + UI.size(m.size)), m.large ? el('span', { className: 'atlas-ar-badge atlas-ar-badge--warn' }, __('Large file', 'ar-vr-3d-model-try-on')) : null) : el('span', { className: 'atlas-ar-muted' }, __('No 3D model', 'ar-vr-3d-model-try-on'))),
+								el('td', { 'data-label': __('AR', 'ar-vr-3d-model-try-on') }, m ? (m.usdz ? __('Ready', 'ar-vr-3d-model-try-on') : __('Ready (Android, WebXR); iPhone from the GLB', 'ar-vr-3d-model-try-on')) : '—'),
+								el('td', { 'data-label': __('Try-on', 'ar-vr-3d-model-try-on') }, i.tryon === 'glasses' ? __('Glasses', 'ar-vr-3d-model-try-on') : i.tryon === 'hat' ? __('Cap', 'ar-vr-3d-model-try-on') : '—'),
 								// Design system › RowActions: one aligned group — the main action as a button, View as an
 								// icon button of the same height (a draft opens its preview).
 								el('td', { className: 'atlas-ar-actions' }, el('span', { className: 'atlas-ar-row-actions' },
@@ -733,7 +734,8 @@
 				el(UI.Section, { title: __('Products', 'ar-vr-3d-model-try-on') },
 					data.products.length === 0
 						? el(UI.Empty, { text: __('Nothing counted yet in this period. Counting starts when shoppers open a product with a 3D model.', 'ar-vr-3d-model-try-on') })
-						: el('table', { className: 'widefat striped atlas-ar-table atlas-ar-stats-table' },
+						// AR-207: numbers are compared across columns, so this one scrolls in its own box (keyboard too).
+						: el('div', { className: 'atlas-ar-table-scroll', tabIndex: 0, role: 'region', 'aria-label': __('Products', 'ar-vr-3d-model-try-on') }, el('table', { className: 'widefat striped atlas-ar-table atlas-ar-stats-table' },
 							el('thead', null, el('tr', null,
 								el('th', { scope: 'col' }, __('Product', 'ar-vr-3d-model-try-on')),
 								cols.map(function (k) { return el('th', { key: k, scope: 'col', className: 'num' }, events[k]); }))),
@@ -741,7 +743,7 @@
 								return el('tr', { key: p.id },
 									el('td', null, p.edit_url ? el('a', { href: p.edit_url }, p.title) : p.title),
 									cols.map(function (k) { return el('td', { key: k, className: 'num' }, n(p.counts[k])); }));
-							}))),
+							})))),
 					pages > 1 ? el('div', { className: 'atlas-ar-pager' },
 						el(C.Button, { variant: 'secondary', disabled: page <= 1, onClick: function () { setPage(page - 1); } }, __('Previous', 'ar-vr-3d-model-try-on')),
 						el('span', null, sprintf(__('Page %1$d of %2$d', 'ar-vr-3d-model-try-on'), page, pages)),
@@ -892,7 +894,7 @@
 			el('div', { className: 'atlas-ar-wizard-optin' },
 				el(C.CheckboxControl, {
 					label: __('Help improve AtlasAR: share usage data with AtlasAiDev', 'ar-vr-3d-model-try-on'),
-					help: __('Off unless you tick it. Sent once a week: this site’s address and name, the admin’s name and email, the IP address, WordPress, PHP and server versions, active plugins and the theme. Never your products, files or visitors. You can change this any time under Settings.', 'ar-vr-3d-model-try-on'),
+					help: __('Off unless you tick it. Sent once a week: this site’s address, name and language, the administrator’s name and email addresses, the site’s public IP address (looked up at icanhazip.com), WordPress, PHP, database and server details, the list of installed plugins and the theme. Never your products, files or visitors. You can change this any time under Settings.', 'ar-vr-3d-model-try-on'),
 					checked: !!s.general.telemetry,
 					// saved at once: the plugin buttons below leave this page
 					onChange: function (v) { ctx.set('general', 'telemetry', v); ctx.save(Object.assign({}, s, { general: Object.assign({}, s.general, { telemetry: v }) })).catch(function () {}); },
@@ -910,6 +912,7 @@
 		return el(UI.shell.Pane, { footer: nav, className: 'atlas-ar-pane--wizard' },
 			el('div', { className: 'atlas-ar-wizard' },
 				el('div', { className: 'atlas-ar-wizard-head' },
+					el(UI.shell.Logo, { className: 'atlas-ar-wizard-logo' }),
 					el('p', null, __('About 2 minutes — you can change everything later', 'ar-vr-3d-model-try-on')),
 					el(C.Button, { variant: 'link', onClick: function () { finish(true); } }, __('Skip setup', 'ar-vr-3d-model-try-on'))),
 				el('ol', { className: 'atlas-ar-steps' }, steps.map(function (st, n) {
