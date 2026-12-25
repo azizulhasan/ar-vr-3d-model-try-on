@@ -239,7 +239,7 @@ Please report them through the [Patchstack Vulnerability Disclosure Program](htt
 
 == Changelog ==
 
-= 3.2.0 ( 24 December 2026 ) =
+= 3.2.0 ( 25 December 2026 ) =
 * New: "Make with Claude" in the 3D Library. Connect the free AtlasAR Cloud, upload one product photo, and Claude, the AI made by Anthropic, builds a 3D model at the real size in a few minutes. Up to 5 models in total for every user, while the offer's credit lasts. The photo is sent only after you tick the box to agree.
 * New: Virtual try-on keeps its face tracker on your own site. Download it once with one click on the Try-on screen, and your shoppers no longer load it from Google. If you already use try-on, everything goes on as before until you download it.
 * Improvement: Try-on starts faster with the tracker on your own site: it is sent compressed (about 7 MB instead of 15 MB) and the browser keeps it for the next visit.
