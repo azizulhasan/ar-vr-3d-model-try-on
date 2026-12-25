@@ -249,6 +249,7 @@ Please report them through the [Patchstack Vulnerability Disclosure Program](htt
 * Improvement: The AtlasAR cube logo is now in the dashboard, the product panel, the setup wizard and the WordPress menu, where it follows your admin colour scheme.
 * Improvement: A new form when you deactivate the plugin. "Skip and deactivate" sends nothing. Your name, email and site address are sent only if you tick a box, and the form says what is sent. The usage data question now lists everything it includes.
 * Fix: The 3D buttons on product cards and the dashboard no longer stop with an error on WordPress 5.7 and 5.8.
+* Fix: On phones, the products list in the AtlasAR dashboard fits the screen; the page no longer slides sideways.
 
 = 3.1.3 ( 2 December 2026 ) =
 * Fix: AtlasAR now always loads its own files. On some setups (WP-CLI started from a project folder, or Composer-managed WordPress sites) it could load another project's files by mistake and stop with an error.
