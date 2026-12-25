@@ -227,16 +227,15 @@ Please report them through the [Patchstack Vulnerability Disclosure Program](htt
 == Screenshots ==
 
 1. Turn and zoom products on the product page
-2. Place a product in your room with AR, no app
-3. Try on glasses and caps with the webcam
-4. Add a 3D model to any product
-5. See each product's 3D, AR and try-on status
-6. Check your models in the 3D Library
-7. Turn a poster or rug photo into 3D
-8. Choose where the 3D view appears
-9. Count 3D views, AR and try-on use, without cookies
-10. AtlasAR Cloud: download free 3D models
-11. AtlasAR Cloud: make a heavy 3D model lighter
+2. Try on glasses and caps with the webcam
+3. Add a 3D model to any product
+4. See each product's 3D, AR and try-on status
+5. Check your models in the 3D Library
+6. Turn a poster or rug photo into 3D
+7. Choose where the 3D view appears
+8. Count 3D views, AR and try-on use, without cookies
+9. AtlasAR Cloud: download free 3D models
+10. AtlasAR Cloud: make a heavy 3D model lighter
 
 == Changelog ==
 
